@@ -595,26 +595,26 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       requestAnimationFrame(animate);
       const desktop = window.innerWidth > 980;
       const aspect = Math.max(0.42, camera.aspect || 1);
-      // Match exact mobile mockup: centered cleanly in lower third, scroll-only rotation
-      const baseScale = desktop ? 1.0 : Math.min(0.56, aspect * 0.96);
-      const targetX = desktop ? (0.72 * (1 - scrollP)) : 0;
-      const targetY = desktop ? (-0.06 - 0.1 * scrollP) : (-0.42 - 0.04 * scrollP);
-      const targetScale = baseScale * (1 - scrollP * 0.16);
+      // Approved native mobile v3 composition: dramatic asymmetric lower-right bleed + scroll-only rotation
+      const baseScale = desktop ? 1.0 : Math.min(0.84, aspect * 1.48);
+      const targetX = desktop ? (0.72 * (1 - scrollP)) : (0.24 * (1 - scrollP));
+      const targetY = desktop ? (-0.06 - 0.1 * scrollP) : (-0.50 - 0.06 * scrollP);
+      const targetScale = baseScale * (1 - scrollP * 0.22);
 
       archPivot.position.x += (targetX - archPivot.position.x) * 0.08;
       archPivot.position.y += (targetY - archPivot.position.y) * 0.08;
       const curScale = archPivot.scale.x + (targetScale - archPivot.scale.x) * 0.08;
       archPivot.scale.setScalar(curScale);
 
-      // Keep structured-light square FOV & micro-fringe density proportional to arch scale
-      slUniforms.uHalfSize.value = 0.22 * curScale;
+      // Keep structured-light square FOV tight (~1 molar on mobile) & fringe density crisp
+      slUniforms.uHalfSize.value = (desktop ? 0.22 : 0.17) * curScale;
       slUniforms.uFreqScale.value = 1.0 / Math.max(0.25, curScale);
       if (!reduced) {
         t += 0.016;
         slUniforms.uTime.value = t;
         const rotTarget = desktop
           ? (Math.sin(t * 0.22) * 0.22 + scrollP * 0.8)
-          : (-0.25 + scrollP * 1.15); // Mobile: smooth scroll-driven rotation
+          : (-0.54 + scrollP * 1.15); // Mobile: bold angled scroll-driven rotation
         archPivot.rotation.y += (rotTarget - archPivot.rotation.y) * 0.06;
       }
 
