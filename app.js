@@ -423,6 +423,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
+    renderer.localClippingEnabled = true;
 
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
@@ -430,6 +431,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     controls.enablePan = false;
     controls.minDistance = 1.4;
     controls.maxDistance = 6.5;
+    controls.maxPolarAngle = Math.PI * 0.56;
     controls.autoRotate = !reduced;
     controls.autoRotateSpeed = 1.35;
 
@@ -502,19 +504,34 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
         // Keep ONLY lower jaw teeth (lower-left-*, lower-right-*) and lower-gum
         const toRemove = [];
+        let gumMesh = null;
         root.traverse((obj) => {
           if (!obj.isMesh) return;
           const nm = (obj.name || (obj.parent && obj.parent.name) || "").toLowerCase();
           if (!nm.startsWith("lower-")) {
             toRemove.push(obj);
+          } else if (nm.includes("gum")) {
+            gumMesh = obj;
           }
         });
         toRemove.forEach((m) => {
           if (m.parent) m.parent.remove(m);
         });
 
-        // Normalize scale & center the lower arch cleanly at origin
-        const box = new THREE.Box3().setFromObject(root);
+        // Measure lower-gum bounds BEFORE normalizing so we can clip tooth roots cleanly below the gum
+        root.updateMatrixWorld(true);
+        const gumBoxLocal = gumMesh ? new THREE.Box3().setFromObject(gumMesh) : new THREE.Box3().setFromObject(root);
+        const box = gumBoxLocal.clone();
+        root.traverse((obj) => {
+          if (!obj.isMesh) return;
+          const nm = (obj.name || (obj.parent && obj.parent.name) || "").toLowerCase();
+          if (!nm.includes("gum")) {
+            const tb = new THREE.Box3().setFromObject(obj);
+            box.expandByPoint(new THREE.Vector3(tb.min.x, Math.max(tb.min.y, gumBoxLocal.min.y), tb.min.z));
+            box.expandByPoint(tb.max);
+          }
+        });
+
         const size = box.getSize(new THREE.Vector3());
         const center = box.getCenter(new THREE.Vector3());
         const maxDim = Math.max(size.x, size.y, size.z) || 1;
@@ -524,20 +541,41 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
         root.position.sub(center.multiplyScalar(normScale));
         modelGroup.add(root);
 
-        // Build point cloud geometry from lower-arch vertices only
+        // World-space Y clipping plane placed slightly inside the bottom of lower-gum
+        root.updateMatrixWorld(true);
+        const gumBoxWorld = gumMesh ? new THREE.Box3().setFromObject(gumMesh) : new THREE.Box3().setFromObject(root);
+        const gumH = gumBoxWorld.max.y - gumBoxWorld.min.y;
+        const clipY = gumBoxWorld.min.y + gumH * 0.14;
+        const rootClipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -clipY);
+
+        // Apply clipping plane to alternative render modes too so Mesh/Depth never show roots
+        wireMat.clippingPlanes = [rootClipPlane];
+        depthMat.clippingPlanes = [rootClipPlane];
+
+        // Build point cloud geometry from clipped lower-arch vertices only
         const cloudPositions = [];
         const cloudColors = [];
         const tmpV = new THREE.Vector3();
-        root.updateMatrixWorld(true);
 
         root.traverse((obj) => {
           if (!obj.isMesh) return;
+          const nm = (obj.name || (obj.parent && obj.parent.name) || "").toLowerCase();
+          const isGum = nm.includes("gum");
+          if (!isGum && obj.material) {
+            obj.material = obj.material.clone();
+            obj.material.clippingPlanes = [rootClipPlane];
+            obj.material.side = THREE.DoubleSide;
+          } else if (isGum && obj.material) {
+            obj.material = obj.material.clone();
+            obj.material.side = THREE.DoubleSide;
+          }
           solidEntries.push({ mesh: obj, originalMat: obj.material });
           const posAttr = obj.geometry.attributes.position;
           const step = Math.max(1, Math.floor(posAttr.count / 900));
           const matColor = obj.material && obj.material.color ? obj.material.color : new THREE.Color(0xdbe4e8);
           for (let i = 0; i < posAttr.count; i += step) {
             tmpV.fromBufferAttribute(posAttr, i).applyMatrix4(obj.matrixWorld);
+            if (!isGum && tmpV.y < clipY) continue;
             cloudPositions.push(tmpV.x, tmpV.y, tmpV.z);
             cloudColors.push(matColor.r, matColor.g, matColor.b);
           }
@@ -558,9 +596,9 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
         scene.add(cloudPoints);
 
         // Frame lower arch from a crisp intraoral occlusal-front angle
-        gridHelper.position.y = -((size.y * normScale) * 0.5) - 0.12;
-        camera.position.set(0.25, 1.45, 2.55);
-        controls.target.set(0, -0.02, 0);
+        gridHelper.position.y = gumBoxWorld.min.y - 0.1;
+        camera.position.set(0.22, 1.38, 2.5);
+        controls.target.set(0, (gumBoxWorld.max.y + gumBoxWorld.min.y) * 0.5, 0);
         controls.update();
 
         applyScanMode(state.scanMode);
