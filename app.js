@@ -500,18 +500,31 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       (gltf) => {
         const root = gltf.scene;
 
-        // Normalize scale & center model cleanly at origin
+        // Keep ONLY lower jaw teeth (lower-left-*, lower-right-*) and lower-gum
+        const toRemove = [];
+        root.traverse((obj) => {
+          if (!obj.isMesh) return;
+          const nm = (obj.name || (obj.parent && obj.parent.name) || "").toLowerCase();
+          if (!nm.startsWith("lower-")) {
+            toRemove.push(obj);
+          }
+        });
+        toRemove.forEach((m) => {
+          if (m.parent) m.parent.remove(m);
+        });
+
+        // Normalize scale & center the lower arch cleanly at origin
         const box = new THREE.Box3().setFromObject(root);
         const size = box.getSize(new THREE.Vector3());
         const center = box.getCenter(new THREE.Vector3());
         const maxDim = Math.max(size.x, size.y, size.z) || 1;
-        const normScale = 2.15 / maxDim;
+        const normScale = 2.05 / maxDim;
 
         root.scale.setScalar(normScale);
         root.position.sub(center.multiplyScalar(normScale));
         modelGroup.add(root);
 
-        // Build point cloud geometry from the real model vertices
+        // Build point cloud geometry from lower-arch vertices only
         const cloudPositions = [];
         const cloudColors = [];
         const tmpV = new THREE.Vector3();
@@ -544,10 +557,10 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
         cloudPoints.visible = false;
         scene.add(cloudPoints);
 
-        // Fit camera cleanly to the real dental arch
-        gridHelper.position.y = -((size.y * normScale) * 0.5) - 0.14;
-        camera.position.set(0.15, 0.95, 3.1);
-        controls.target.set(0, -0.05, 0);
+        // Frame lower arch from a crisp intraoral occlusal-front angle
+        gridHelper.position.y = -((size.y * normScale) * 0.5) - 0.12;
+        camera.position.set(0.25, 1.45, 2.55);
+        controls.target.set(0, -0.02, 0);
         controls.update();
 
         applyScanMode(state.scanMode);
