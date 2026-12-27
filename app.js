@@ -1,5 +1,5 @@
-/* Sina Hasanabadi — Interactive Digital CV
-   Three.js WebGL viewer for real teeth.glb intraoral scan + vanilla JS UI */
+/* Sina Hasanabadi — Swiss Optical Monograph v2
+   Full-bleed borderless WebGL lower dental arch with cyan-teal 485nm structured light */
 
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -10,137 +10,125 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
   "use strict";
 
   const state = {
-    theme: localStorage.getItem("sina_cv_theme") || "light",
-    scanMode: "solid",
-    focus: 0.62,
-    activeStop: 0,
-    activeSkillCat: "product",
-    skillLens: "bars",
+    mode: "solid",
+    activeCat: "product",
+    lens: "bars",
   };
 
   /* ---------------- Data ---------------- */
-  const PILLARS = [
-    { name: "Product thinking & strategy", score: 85, risk: false, note: "Primary strength" },
-    { name: "Imaging & optical systems", score: 82, risk: false, note: "Strong hands-on evidence" },
-    { name: "AI & system architecture", score: 78, risk: false, note: "LLM & workflow design" },
-    { name: "Applied engineering", score: 77, risk: false, note: "HW/SW integration" },
-    { name: "Coding & implementation", score: 63, risk: false, note: "Needs direct code audit" },
-    { name: "Focused execution", score: 60, risk: true, note: "Key risk: dispersion" },
-  ];
-
-  const TRAJECTORY = [
+  const EXPERIENCE = [
     {
-      year: "2022 to Present",
+      year: "2022+",
       title: "MDPA Vision",
       role: "CEO & Product Manager, Intraoral 3D Scanner",
-      body: "Leading product direction, architecture, and execution for an intraoral 3D dental scanner at the intersection of optics, image processing, industrial design, and business strategy.",
-      tags: ["3D Scanning", "Optics", "Computer Vision", "Product Strategy", "Medical Hardware"],
+      desc: "Leading product architecture, optics direction, industrial design, and execution for an intraoral dental 3D scanner.",
     },
     {
       year: "Current",
       title: "Ganjineh Digital",
       role: "Systems development around novel concepts",
-      body: "Designing interdisciplinary systems for high-resolution archiving, camera automation, and experimental digital workflows, turning raw concepts into working architectures.",
-      tags: ["System Design", "Automation", "AI Workflows", "Archival"],
+      desc: "Architecting interdisciplinary systems for high-resolution archiving, camera automation, and experimental digital workflows.",
     },
     {
       year: "~2 Years",
       title: "Ministry of Industry (Industrial Estates)",
-      role: "Advisor in production strategy, product design, and sales",
-      body: "Advisory work covering manufacturing strategy, industrial product positioning, and sales and go-to-market execution.",
-      tags: ["Manufacturing Strategy", "Product Design", "Sales", "Market Analysis"],
+      role: "Advisor in production strategy, product design & sales",
+      desc: "Advisory across manufacturing strategy, industrial product positioning, and go-to-market execution.",
     },
     {
       year: "B.Sc.",
       title: "Semnan University",
-      role: "Bachelor of Science in Industrial Design",
-      body: "Academic foundation in product design, ergonomics, user research, and manufacturing processes, later combined with software, optics, and machine vision.",
-      tags: ["Industrial Design", "Ergonomics", "Prototyping"],
+      role: "Industrial Design",
+      desc: "Academic foundation in ergonomics, product form, user research, and manufacturing, later merged with software and optics.",
     },
+  ];
+
+  const PILLARS = [
+    { name: "Product & strategy", score: 85, risk: false, note: "Primary strength" },
+    { name: "Imaging & optics", score: 82, risk: false, note: "Strong hands-on evidence" },
+    { name: "AI & system design", score: 78, risk: false, note: "LLM & workflow design" },
+    { name: "Applied engineering", score: 77, risk: false, note: "HW/SW integration" },
+    { name: "Coding & implementation", score: 63, risk: false, note: "Awaiting code audit" },
+    { name: "Focused execution", score: 60, risk: true, note: "Key risk: dispersion" },
   ];
 
   const SKILL_CATS = [
     {
       id: "product",
-      label: "Product & strategy",
-      note: "Estimated from project decisions and product architecture.",
+      label: "Product",
       items: [
-        { name: "Ideation & opportunity spotting", s: 9.0 },
-        { name: "Product thinking", s: 8.5 },
-        { name: "Product architecture", s: 8.0 },
-        { name: "Business model design", s: 7.5 },
-        { name: "Market & competitor analysis", s: 7.5 },
-        { name: "Go-to-market strategy", s: 7.0 },
-        { name: "Unit economics", s: 7.0 },
-        { name: "Negotiation & partnerships", s: 7.0 },
-        { name: "Project management", s: 6.5 },
-        { name: "Prioritization & focus", s: 5.5 },
+        ["Ideation & opportunity spotting", 9.0],
+        ["Product thinking", 8.5],
+        ["Product architecture", 8.0],
+        ["Business model design", 7.5],
+        ["Market & competitor analysis", 7.5],
+        ["Go-to-market strategy", 7.0],
+        ["Unit economics", 7.0],
+        ["Negotiation & partnerships", 7.0],
+        ["Project management", 6.5],
+        ["Prioritization & focus", 5.5],
       ],
     },
     {
       id: "optics",
-      label: "Optics & hardware",
-      note: "One of the strongest areas backed by practical evidence.",
+      label: "Optics",
       items: [
-        { name: "Professional camera systems", s: 8.5 },
-        { name: "Imaging workflow design", s: 8.5 },
-        { name: "Lighting & studio systems", s: 8.0 },
-        { name: "Lenses & optics", s: 8.0 },
-        { name: "Camera control & automation", s: 8.0 },
-        { name: "Focus stacking & HDR", s: 8.0 },
-        { name: "Hardware/software integration", s: 8.0 },
-        { name: "Image processing", s: 7.5 },
-        { name: "3D documentation", s: 7.5 },
-        { name: "Photogrammetry", s: 7.0 },
+        ["Professional camera systems", 8.5],
+        ["Imaging workflow design", 8.5],
+        ["Lighting & studio systems", 8.0],
+        ["Lenses & optics", 8.0],
+        ["Camera control & automation", 8.0],
+        ["Focus stacking & HDR", 8.0],
+        ["Hardware/software integration", 8.0],
+        ["Image processing", 7.5],
+        ["3D documentation", 7.5],
+        ["Photogrammetry", 7.0],
       ],
     },
     {
       id: "ai",
-      label: "AI & data",
-      note: "Stronger in system architecture and application design than deep ML tuning.",
+      label: "AI & Data",
       items: [
-        { name: "AI application fluency", s: 8.5 },
-        { name: "Prompt engineering", s: 8.0 },
-        { name: "AI-native system design", s: 8.0 },
-        { name: "LLM understanding", s: 7.5 },
-        { name: "Human behavior analysis", s: 7.5 },
-        { name: "RAG architecture", s: 7.0 },
-        { name: "Data analysis", s: 6.5 },
-        { name: "Computer vision", s: 6.5 },
-        { name: "NLP", s: 6.0 },
-        { name: "Machine learning", s: 5.5 },
+        ["AI application fluency", 8.5],
+        ["Prompt engineering", 8.0],
+        ["AI-native system design", 8.0],
+        ["LLM understanding", 7.5],
+        ["Human behavior analysis", 7.5],
+        ["RAG architecture", 7.0],
+        ["Data analysis", 6.5],
+        ["Computer vision", 6.5],
+        ["NLP", 6.0],
+        ["Machine learning", 5.5],
       ],
     },
     {
       id: "code",
-      label: "Software & architecture",
-      note: "Lower confidence until direct code repositories are audited.",
+      label: "Software",
       items: [
-        { name: "Software architecture", s: 7.5 },
-        { name: "API & service integration", s: 7.5 },
-        { name: "Automation & scripting", s: 7.0 },
-        { name: "Software development", s: 6.5 },
-        { name: "Backend development", s: 6.5 },
-        { name: "Python", s: 6.5 },
-        { name: "JavaScript", s: 6.5 },
-        { name: "Debugging", s: 6.5 },
-        { name: "Frontend development", s: 6.0 },
-        { name: "Databases", s: 6.0 },
+        ["Software architecture", 7.5],
+        ["API & service integration", 7.5],
+        ["Automation & scripting", 7.0],
+        ["Software development", 6.5],
+        ["Backend development", 6.5],
+        ["Python", 6.5],
+        ["JavaScript", 6.5],
+        ["Debugging", 6.5],
+        ["Frontend development", 6.0],
+        ["Databases", 6.0],
       ],
     },
     {
       id: "design",
-      label: "Design & synthesis",
-      note: "Creative problem solving paired with independent research.",
+      label: "Synthesis",
       items: [
-        { name: "Creative problem solving", s: 9.0 },
-        { name: "Technology solution design", s: 8.5 },
-        { name: "Emerging tech awareness", s: 8.5 },
-        { name: "Independent research", s: 8.5 },
-        { name: "Complex systems design", s: 8.0 },
-        { name: "Product experience design", s: 7.5 },
-        { name: "Information architecture", s: 7.5 },
-        { name: "Technical documentation", s: 7.0 },
+        ["Creative problem solving", 9.0],
+        ["Technology solution design", 8.5],
+        ["Emerging tech awareness", 8.5],
+        ["Independent research", 8.5],
+        ["Complex systems design", 8.0],
+        ["Product experience design", 7.5],
+        ["Information architecture", 7.5],
+        ["Technical documentation", 7.0],
       ],
     },
   ];
@@ -150,32 +138,32 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       code: "PRJ-01",
       title: "MDPA Vision",
       domain: "Intraoral 3D Scanner",
-      role: "CEO & Product Manager (2022 to Present)",
-      summary: "Developing an intraoral dental 3D scanner combining optics, image processing, industrial design, and product strategy.",
-      stack: ["3D Scanning", "Optics", "Computer Vision", "Product Architecture", "Industrial Design"],
+      role: "CEO & Product Manager (2022+)",
+      desc: "Developing an intraoral dental 3D scanner combining structured light optics, image processing, industrial design, and product strategy.",
+      stack: ["3D Scanning", "Structured Light", "Optics", "Computer Vision", "Industrial Design"],
     },
     {
       code: "PRJ-02",
       title: "Amoudnegar",
       domain: "3D Heritage Archiving",
       role: "System & Workflow Architect",
-      summary: "Connecting precision photography, 3D modeling, image processing, AI, and structured archiving for architectural ornament.",
-      stack: ["Photogrammetry", "Focus Stacking", "3D Modeling", "AI Archive", "Information Architecture"],
+      desc: "Integrating precision photography, 3D modeling, image processing, AI, and structured archiving for architectural ornament.",
+      stack: ["Photogrammetry", "Focus Stacking", "3D Modeling", "AI Archive"],
     },
     {
       code: "PRJ-03",
       title: "Camera Offload Unit",
       domain: "Hardware Integration",
       role: "Product & Automation Designer",
-      summary: "Dedicated hardware/software system automating image offload and organization for professional camera workflows.",
-      stack: ["Camera Automation", "Embedded / Linux", "Hardware Integration", "Workflow Design"],
+      desc: "Dedicated hardware/software unit automating offload and organization workflows for professional cameras.",
+      stack: ["Camera Automation", "Embedded / Linux", "Hardware Integration"],
     },
     {
       code: "PRJ-04",
       title: "OPTIQ",
       domain: "Optics & Imaging",
       role: "Product & Systems",
-      summary: "Applied imaging and optical workflow project focused on capture quality and repeatable hardware control.",
+      desc: "Applied imaging and optical workflow project focused on capture quality and repeatable hardware control.",
       stack: ["Optics", "Imaging", "Product Design"],
     },
     {
@@ -183,7 +171,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       title: "Denfy",
       domain: "Product & Technology",
       role: "Product & Architecture",
-      summary: "Digital product initiative exploring clear architecture and focused user workflows.",
+      desc: "Digital product initiative exploring clear architecture and focused user workflows.",
       stack: ["Product Thinking", "System Architecture", "UX"],
     },
     {
@@ -191,7 +179,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       title: "Cue & Archstor",
       domain: "Archival & AI Systems",
       role: "Product & Systems",
-      summary: "Web platforms focused on structured storage, information architecture, and modern workflow tooling.",
+      desc: "Web platforms focused on structured storage, information architecture, and modern workflow tooling.",
       stack: ["Information Architecture", "RAG / AI", "Automation"],
       links: [
         { label: "itscue.com", url: "https://itscue.com" },
@@ -200,197 +188,116 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     },
   ];
 
-  /* ---------------- Helpers ---------------- */
-  const $ = (sel, root = document) => root.querySelector(sel);
-  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   function showToast(msg) {
     const el = $("#toast");
     el.textContent = msg;
     el.hidden = false;
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => { el.hidden = true; }, 2000);
+    showToast._t = setTimeout(() => { el.hidden = true; }, 1800);
   }
 
-  function applyTheme(theme) {
-    state.theme = theme;
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("sina_cv_theme", theme);
-  }
-
-  /* ---------------- Renderers ---------------- */
-  function renderPillars() {
-    $("#pillarGrid").innerHTML = PILLARS.map((p) => `
-      <article class="pillar-card${p.risk ? " is-risk" : ""}">
-        <div class="pillar-top">
-          <h3 class="pillar-name">${p.name}</h3>
-          <span class="pillar-score mono">${p.score}</span>
+  /* ---------------- Render Sections ---------------- */
+  function renderExperience() {
+    $("#experienceList").innerHTML = EXPERIENCE.map((e) => `
+      <article class="exp-row">
+        <span class="exp-year mono">${e.year}</span>
+        <div>
+          <h3 class="exp-title">${e.title}</h3>
+          <p class="exp-role">${e.role}</p>
+          <p class="exp-desc">${e.desc}</p>
         </div>
-        <div class="pillar-track" aria-hidden="true">
-          <div class="pillar-fill" style="transform: scaleX(${p.score / 100})"></div>
-        </div>
-        <p class="pillar-note">${p.note}</p>
       </article>`).join("");
   }
 
-  function renderTrajectoryPanel() {
-    const item = TRAJECTORY[state.activeStop];
-    $("#timelinePanel").innerHTML = `
-      <p class="panel-year mono">${item.year}</p>
-      <h3 class="panel-title">${item.title}</h3>
-      <p class="panel-role">${item.role}</p>
-      <p class="panel-body">${item.body}</p>
-      <div class="panel-tags">
-        ${item.tags.map((t) => `<span class="tag-item">${t}</span>`).join("")}
-      </div>`;
-
-    $$("#timelineTabs .caliper-stop").forEach((btn, i) => {
-      const active = i === state.activeStop;
-      btn.classList.toggle("is-active", active);
-      btn.setAttribute("aria-selected", active ? "true" : "false");
-    });
+  function renderPillars() {
+    $("#pillarStrip").innerHTML = PILLARS.map((p) => `
+      <div class="pillar-item${p.risk ? " is-risk" : ""}">
+        <div class="pillar-head">
+          <span>${p.name}</span>
+          <span class="pillar-score mono">${p.score}</span>
+        </div>
+        <div class="thin-track"><div class="thin-fill" style="transform: scaleX(${p.score / 100})"></div></div>
+        <span class="pillar-note">${p.note}</span>
+      </div>`).join("");
   }
 
-  function renderSkillFilters() {
-    const strip = $("#skillFilters");
-    strip.innerHTML = SKILL_CATS.map((cat) => `
-      <button type="button" class="filter-btn${cat.id === state.activeSkillCat ? " is-active" : ""}" data-cat="${cat.id}">
-        ${cat.label}
-      </button>`).join("");
-
-    $$("#skillFilters .filter-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.activeSkillCat = btn.dataset.cat;
-        renderSkillFilters();
-        renderSkillsList();
-      });
-    });
+  function renderFilters() {
+    $("#skillFilters").innerHTML = SKILL_CATS.map((c) => `
+      <button type="button" class="mode-link${c.id === state.activeCat ? " is-active" : ""}" data-cat="${c.id}">${c.label}</button>`).join("");
+    $$("#skillFilters .mode-link").forEach((b) => b.addEventListener("click", () => {
+      state.activeCat = b.dataset.cat;
+      renderFilters();
+      renderSkills();
+    }));
   }
 
-  function renderSkillsList() {
-    const cat = SKILL_CATS.find((c) => c.id === state.activeSkillCat) || SKILL_CATS[0];
-    const avg = (cat.items.reduce((sum, x) => sum + x.s, 0) / cat.items.length).toFixed(1);
-    const container = $("#skillsList");
-
-    if (state.skillLens === "radar") {
-      container.innerHTML = `
-        <h3 class="skill-group-title">
-          <span>${cat.label}</span>
-          <span class="mono">${avg} / 10</span>
-        </h3>
-        <p class="skill-group-note">${cat.note}</p>
-        <div class="radar-wrap">${buildRadarSvg(cat.items.slice(0, 7).map((it) => ({ label: it.name, val: it.s / 10 })), 290)}</div>`;
-      return;
-    }
-
-    container.innerHTML = `
-      <h3 class="skill-group-title">
-        <span>${cat.label}</span>
-        <span class="mono">${avg} / 10</span>
-      </h3>
-      <p class="skill-group-note">${cat.note}</p>
-      <div class="skill-rows">
-        ${cat.items.map((it) => `
-          <div class="skill-row${it.s <= 6.0 ? " is-low" : ""}">
-            <span class="skill-name">${it.name}</span>
-            <div class="skill-bar-track" aria-hidden="true">
-              <div class="skill-bar-fill" style="transform: scaleX(${it.s / 10})"></div>
-            </div>
-            <span class="skill-score mono">${it.s.toFixed(1)}</span>
-          </div>`).join("")}
-      </div>`;
-  }
-
-  function buildRadarSvg(points, size = 280) {
-    const cx = size / 2;
-    const cy = size / 2;
-    const r = size * 0.34;
-    const n = points.length;
+  function buildRadar(points, size = 300) {
+    const cx = size / 2, cy = size / 2, r = size * 0.34, n = points.length;
     const ang = (i) => (Math.PI * 2 * i) / n - Math.PI / 2;
-
     const rings = [0.25, 0.5, 0.75, 1].map((lv) => {
       const d = points.map((_, i) => `${(cx + Math.cos(ang(i)) * r * lv).toFixed(1)},${(cy + Math.sin(ang(i)) * r * lv).toFixed(1)}`).join(" ");
-      return `<polygon points="${d}" fill="none" stroke="var(--color-line-strong)" stroke-width="1" />`;
+      return `<polygon points="${d}" fill="none" stroke="rgba(22,26,30,0.14)" stroke-width="1" />`;
     }).join("");
-
-    const axes = points.map((_, i) => {
-      const x = (cx + Math.cos(ang(i)) * r).toFixed(1);
-      const y = (cy + Math.sin(ang(i)) * r).toFixed(1);
-      return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--color-line)" stroke-width="1" />`;
-    }).join("");
-
-    const polyPts = points.map((p, i) => {
-      const x = (cx + Math.cos(ang(i)) * r * p.val).toFixed(1);
-      const y = (cy + Math.sin(ang(i)) * r * p.val).toFixed(1);
-      return `${x},${y}`;
-    }).join(" ");
-
-    const dots = points.map((p, i) => {
-      const x = (cx + Math.cos(ang(i)) * r * p.val).toFixed(1);
-      const y = (cy + Math.sin(ang(i)) * r * p.val).toFixed(1);
-      return `<circle cx="${x}" cy="${y}" r="3.5" fill="var(--color-laser)" />`;
-    }).join("");
-
+    const axes = points.map((_, i) => `<line x1="${cx}" y1="${cy}" x2="${(cx + Math.cos(ang(i)) * r).toFixed(1)}" y2="${(cy + Math.sin(ang(i)) * r).toFixed(1)}" stroke="rgba(22,26,30,0.1)" stroke-width="1" />`).join("");
+    const poly = points.map((p, i) => `${(cx + Math.cos(ang(i)) * r * p.val).toFixed(1)},${(cy + Math.sin(ang(i)) * r * p.val).toFixed(1)}`).join(" ");
     const labels = points.map((p, i) => {
-      const lx = cx + Math.cos(ang(i)) * (r + 22);
-      const ly = cy + Math.sin(ang(i)) * (r + 22);
-      const short = p.label.length > 14 ? p.label.slice(0, 14) + "…" : p.label;
-      return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="var(--color-ink-2)" font-size="10.5" font-family="var(--font-sans)">${short}</text>`;
+      const lx = cx + Math.cos(ang(i)) * (r + 24);
+      const ly = cy + Math.sin(ang(i)) * (r + 24);
+      const txt = p.label.length > 14 ? p.label.slice(0, 14) + "…" : p.label;
+      return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#4f5459" font-size="10.5" font-family="DM Sans, sans-serif">${txt}</text>`;
     }).join("");
-
-    return `
-      <svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Skill profile radar">
-        ${rings}
-        ${axes}
-        <polygon points="${polyPts}" fill="var(--color-accent)" fill-opacity="0.22" stroke="var(--color-accent)" stroke-width="1.75" />
-        ${dots}
-        ${labels}
-      </svg>`;
+    return `<svg viewBox="0 0 ${size} ${size}" class="radar-box" role="img" aria-label="Skill radar">${rings}${axes}<polygon points="${poly}" fill="rgba(47,165,184,0.18)" stroke="#2f9fb3" stroke-width="1.5" />${labels}</svg>`;
   }
 
-  function renderRadar() {
-    const pts = PILLARS.map((p) => ({ label: p.name.split(" ")[0], val: p.score / 100 }));
-    $("#radarWrap").innerHTML = buildRadarSvg(pts, 290);
+  function renderSkills() {
+    const cat = SKILL_CATS.find((c) => c.id === state.activeCat) || SKILL_CATS[0];
+    const stage = $("#skillsStage");
+    if (state.lens === "radar") {
+      stage.innerHTML = buildRadar(cat.items.slice(0, 7).map(([label, val]) => ({ label, val: val / 10 })), 310);
+      return;
+    }
+    stage.innerHTML = `<div class="skill-rows">${cat.items.map(([name, val]) => `
+      <div class="skill-row${val <= 6.0 ? " is-low" : ""}">
+        <span>${name}</span>
+        <div class="thin-track"><div class="thin-fill" style="transform: scaleX(${val / 10})"></div></div>
+        <span class="skill-val mono">${val.toFixed(1)}</span>
+      </div>`).join("")}</div>`;
   }
 
   function renderProjects() {
-    $("#projectsGrid").innerHTML = PROJECTS.map((p, idx) => `
-      <button type="button" class="project-card" data-project="${idx}">
+    $("#projectsList").innerHTML = PROJECTS.map((p, i) => `
+      <button type="button" class="dossier-row" data-prj="${i}">
+        <span class="d-code mono">${p.code}</span>
         <div>
-          <div class="project-top">
-            <span class="project-code mono">${p.code}</span>
-            <span class="project-domain">${p.domain}</span>
-          </div>
-          <h3 class="project-title">${p.title}</h3>
-          <p class="project-summary">${p.summary}</p>
+          <h3 class="d-title">${p.title}</h3>
+          <p class="d-desc">${p.desc}</p>
         </div>
-        <span class="project-open">View specification</span>
+        <span class="d-domain">${p.domain}</span>
       </button>`).join("");
-
-    $$("#projectsGrid .project-card").forEach((card) => {
-      card.addEventListener("click", () => openDrawer(Number(card.dataset.project)));
-    });
+    $$(".dossier-row").forEach((btn) => btn.addEventListener("click", () => openDrawer(Number(btn.dataset.prj))));
   }
 
   /* ---------------- Drawer ---------------- */
-  let lastFocused = null;
-  function openDrawer(index) {
-    const p = PROJECTS[index];
-    lastFocused = document.activeElement;
-    const linksHtml = p.links && p.links.length
-      ? `<p class="drawer-section-label">Links</p>
-         <div class="drawer-links">${p.links.map((l) => `<a class="tag-link mono" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label}</a>`).join("")}</div>`
-      : "";
+  let lastFocus = null;
+  function openDrawer(i) {
+    const p = PROJECTS[i];
+    lastFocus = document.activeElement;
     $("#drawerCode").textContent = p.code;
+    const links = p.links
+      ? `<div class="drawer-links">${p.links.map((l) => `<a class="mono" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label}</a>`).join("")}</div>`
+      : "";
     $("#drawerBody").innerHTML = `
-      <h3 id="drawerTitle">${p.title}</h3>
-      <p class="drawer-meta">${p.domain}</p>
-      <p class="drawer-desc">${p.summary}</p>
-      <p class="drawer-section-label">Role</p>
+      <h3 class="drawer-title" id="drawerTitle">${p.title}</h3>
+      <p class="drawer-sub">${p.domain}</p>
+      <p class="drawer-desc">${p.desc}</p>
+      <span class="mono sub-label">Role</span>
       <p class="drawer-desc">${p.role}</p>
-      <p class="drawer-section-label">Stack &amp; focus</p>
-      <div class="stack-tags">${p.stack.map((s) => `<span class="tag-item">${s}</span>`).join("")}</div>
-      ${linksHtml}`;
+      <span class="mono sub-label">Stack</span>
+      <div class="plain-tags">${p.stack.map((s) => `<span>${s}</span>`).join("")}</div>
+      ${links}`;
     $("#drawerBackdrop").hidden = false;
     $("#specDrawer").hidden = false;
     $("#drawerClose").focus();
@@ -399,76 +306,63 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
   function closeDrawer() {
     $("#drawerBackdrop").hidden = true;
     $("#specDrawer").hidden = true;
-    if (lastFocused && typeof lastFocused.focus === "function") lastFocused.focus();
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
-  /* ---------------- Real 3D Intraoral Model Viewer (Three.js + teeth.glb) ---------------- */
-  function initOpticalCanvas() {
-    const canvas = $("#opticalCanvas");
-    if (!canvas) return;
+  /* ---------------- Full-Bleed Borderless 3D Lower Dental Arch ---------------- */
+  function initFullBleedScan() {
+    const canvas = $("#sceneCanvas");
+    const orbitZone = $("#orbitZone");
     const readout = $("#scanReadout");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const scene = new THREE.Scene();
-    const getCanvasBg = () => (state.theme === "dark" ? 0x10151b : 0x161b21);
-    scene.background = new THREE.Color(getCanvasBg());
+    const scene = new THREE.Scene(); // Transparent background! Floats directly on alabaster paper
+    const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.05, 100);
+    camera.position.set(0.35, 1.55, 3.05);
 
-    const rect = canvas.getBoundingClientRect();
-    const camera = new THREE.PerspectiveCamera(34, Math.max(1, rect.width) / Math.max(1, rect.height), 0.05, 100);
-    camera.position.set(0, 1.35, 3.35);
-
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(rect.width, rect.height, false);
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.08;
     renderer.localClippingEnabled = true;
 
-    const controls = new OrbitControls(camera, canvas);
+    const controls = new OrbitControls(camera, orbitZone);
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
     controls.enablePan = false;
-    controls.minDistance = 1.4;
-    controls.maxDistance = 6.5;
+    controls.enableZoom = false;
     controls.maxPolarAngle = Math.PI * 0.56;
-    controls.autoRotate = !reduced;
-    controls.autoRotateSpeed = 1.35;
+    controls.autoRotate = false;
 
-    // Studio 3-point + optical rim lighting
-    scene.add(new THREE.HemisphereLight(0xeef6fa, 0x262c34, 0.95));
+    // Refined sculptural studio lighting for ceramic teeth & matte stone gingiva
+    scene.add(new THREE.HemisphereLight(0xfafcfb, 0xc2c6c4, 1.15));
+    const key = new THREE.DirectionalLight(0xffffff, 1.55);
+    key.position.set(2.8, 4.8, 3.0);
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(0xb8d7e0, 0.65);
+    fill.position.set(-3.4, 1.8, 2.2);
+    scene.add(fill);
+    const rim = new THREE.DirectionalLight(0xffffff, 1.05);
+    rim.position.set(0.2, 2.2, -3.6);
+    scene.add(rim);
 
-    const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.75);
-    keyLight.position.set(3.2, 4.4, 3.6);
-    scene.add(keyLight);
-
-    const fillLight = new THREE.DirectionalLight(0x9ecbe0, 0.85);
-    fillLight.position.set(-3.6, 1.2, 2.2);
-    scene.add(fillLight);
-
-    const rimLight = new THREE.DirectionalLight(0x7ac3dc, 1.1);
-    rimLight.position.set(0, 2.4, -3.8);
-    scene.add(rimLight);
-
-    // Subtle calibration grid beneath the model
-    const gridHelper = new THREE.GridHelper(4.8, 12, 0x3b5868, 0x24303a);
-    gridHelper.position.y = -0.82;
-    scene.add(gridHelper);
-
-    // Surface-projected structured-light shader (wraps stripes directly over 3D teeth & gums)
-    const structuredLightUniforms = {
+    // Real intraoral structured-light projector: compact moving square FOV, ultra-fine BLUE fringes + brief flat RGB-W color-capture flashes
+    const slUniforms = {
       uTime: { value: 0 },
-      uScanX: { value: 0 },
-      uColorFringe: { value: new THREE.Color(0x3ec8f0) },
-      uColorLaser: { value: new THREE.Color(0xf05d43) },
+      uScanCenter: { value: new THREE.Vector3(0, 0.1, 0.2) },
+      uFringeColor: { value: new THREE.Color(0x1468d6) }, // Always crisp cobalt-blue fringe lines
+      uFlashColor: { value: new THREE.Color(0xffffff) },
+      uFlashAmount: { value: 0.0 }, // 0 = blue fringe lines, 1 = brief flat RGB-W capture strobe
     };
 
-    const structuredLightMat = new THREE.ShaderMaterial({
-      uniforms: structuredLightUniforms,
+    const slMaterial = new THREE.ShaderMaterial({
+      uniforms: slUniforms,
       clipping: true,
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
       polygonOffset: true,
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -1,
@@ -488,232 +382,234 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       fragmentShader: `
         #include <clipping_planes_pars_fragment>
         uniform float uTime;
-        uniform float uScanX;
-        uniform vec3 uColorFringe;
-        uniform vec3 uColorLaser;
+        uniform vec3 uScanCenter;
+        uniform vec3 uFringeColor;
+        uniform vec3 uFlashColor;
+        uniform float uFlashAmount;
         varying vec3 vWorldPos;
         varying vec3 vWorldNormal;
         void main() {
           #include <clipping_planes_fragment>
-          float d = vWorldPos.x - uScanX;
-          float band = exp(-(d * d) / 0.14);
-          if (band < 0.01) discard;
+          // Small square optical projection patch (FOV window) in XZ gliding along the arch
+          vec2 d = vWorldPos.xz - uScanCenter.xz;
+          float halfSize = 0.22;
+          vec2 ad = abs(d);
+          float inBox = (1.0 - smoothstep(halfSize - 0.016, halfSize + 0.006, ad.x))
+                      * (1.0 - smoothstep(halfSize - 0.016, halfSize + 0.006, ad.y));
+          if (inBox < 0.01) discard;
 
-          // Diagonal sinusoidal fringe pattern wrapped over 3D surface coordinates
-          float phase = vWorldPos.x * 48.0 + vWorldPos.z * 28.0 + vWorldPos.y * 14.0 - uTime * 2.4;
-          float stripes = smoothstep(0.15, 0.85, 0.5 + 0.5 * sin(phase));
-          float fineGrid = 0.72 + 0.28 * sin(vWorldPos.y * 62.0);
+          // Thin projected FOV hairline border
+          float edgeX = smoothstep(halfSize - 0.016, halfSize - 0.004, ad.x) * step(ad.x, halfSize + 0.003);
+          float edgeZ = smoothstep(halfSize - 0.016, halfSize - 0.004, ad.y) * step(ad.y, halfSize + 0.003);
+          float border = clamp(edgeX + edgeZ, 0.0, 1.0) * inBox;
 
-          // Grazing-angle attenuation so light projects like a real optical head above/front
-          float projFacing = clamp(dot(normalize(vWorldNormal), normalize(vec3(0.0, 0.82, 0.56))), 0.18, 1.0);
+          // Ultra-fine, high-density BLUE structured-light micro-fringe lines
+          float phase = (d.x * 340.0 + d.y * 115.0 + vWorldPos.y * 72.0) - uTime * 11.0;
+          float fineFringe = smoothstep(0.24, 0.76, 0.5 + 0.5 * sin(phase));
 
-          // Sharp center optical line following the tooth contour
-          float centerLine = exp(-(d * d) / 0.00055);
+          float facing = clamp(dot(normalize(vWorldNormal), normalize(vec3(0.12, 0.88, 0.45))), 0.24, 1.0);
 
-          vec3 col = uColorFringe * stripes * fineGrid * band * 0.62 * projFacing
-                   + uColorLaser * centerLine * 0.95;
-          float alpha = clamp((stripes * band * 0.55 * projFacing) + centerLine * 0.9, 0.0, 1.0);
+          // When uFlashAmount > 0, replace stripes with a brief flat RGB-W color-capture strobe
+          vec3 baseCol = mix(uFringeColor, uFlashColor, uFlashAmount);
+          float baseAlpha = mix(fineFringe * 0.62, 0.58, uFlashAmount);
+          float alpha = clamp((baseAlpha * inBox + border * 0.5) * facing, 0.0, 0.82);
+          if (alpha < 0.015) discard;
+
+          vec3 col = mix(baseCol, vec3(0.95, 0.98, 1.0), border * 0.35);
           gl_FragColor = vec4(col, alpha);
         }
       `,
     });
 
+    const archPivot = new THREE.Group();
     const modelGroup = new THREE.Group();
-    const scanOverlayGroup = new THREE.Group();
-    scene.add(modelGroup);
-    scene.add(scanOverlayGroup);
+    archPivot.add(modelGroup);
+    scene.add(archPivot);
 
     const solidEntries = [];
-    const wireMat = new THREE.MeshBasicMaterial({ color: 0x9ed4e8, wireframe: true, transparent: true, opacity: 0.58 });
+    const overlayMeshes = [];
+    const wireMat = new THREE.MeshBasicMaterial({ color: 0x1d2329, wireframe: true, transparent: true, opacity: 0.38 });
     const depthMat = new THREE.MeshNormalMaterial({ flatShading: false });
     let cloudPoints = null;
 
-    function applyScanMode(mode) {
+    function applyMode(mode) {
+      state.mode = mode;
+      $$("[data-mode]").forEach((b) => b.classList.toggle("is-active", b.dataset.mode === mode));
+      if (readout) readout.textContent = `${mode}, 485 nm`;
       if (solidEntries.length === 0) return;
+
       if (mode === "cloud") {
         modelGroup.visible = false;
-        scanOverlayGroup.visible = false;
         if (cloudPoints) cloudPoints.visible = true;
       } else {
         modelGroup.visible = true;
-        scanOverlayGroup.visible = !reduced && (mode === "solid" || mode === "depth");
         if (cloudPoints) cloudPoints.visible = false;
-        for (const entry of solidEntries) {
-          if (mode === "wire") entry.mesh.material = wireMat;
-          else if (mode === "depth") entry.mesh.material = depthMat;
-          else entry.mesh.material = entry.originalMat;
+        for (const e of solidEntries) {
+          e.mesh.material = mode === "wire" ? wireMat : mode === "depth" ? depthMat : e.originalMat;
+        }
+        for (const ov of overlayMeshes) {
+          ov.visible = !reduced && mode === "solid";
         }
       }
-      if (readout) readout.textContent = `${mode}, f/${state.focus.toFixed(2)}`;
     }
 
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
-    if (readout) readout.textContent = "loading scan...";
+    loader.load("./assets/teeth.glb", (gltf) => {
+      const root = gltf.scene;
+      const toRemove = [];
+      let gumMesh = null;
+      root.traverse((obj) => {
+        if (!obj.isMesh) return;
+        const nm = (obj.name || (obj.parent && obj.parent.name) || "").toLowerCase();
+        if (!nm.startsWith("lower-")) toRemove.push(obj);
+        else if (nm.includes("gum")) gumMesh = obj;
+      });
+      toRemove.forEach((m) => m.parent && m.parent.remove(m));
 
-    loader.load(
-      "./assets/teeth.glb",
-      (gltf) => {
-        const root = gltf.scene;
+      root.updateMatrixWorld(true);
+      const gumBoxLocal = gumMesh ? new THREE.Box3().setFromObject(gumMesh) : new THREE.Box3().setFromObject(root);
+      const box = gumBoxLocal.clone();
+      root.traverse((obj) => {
+        if (!obj.isMesh) return;
+        const nm = (obj.name || (obj.parent && obj.parent.name) || "").toLowerCase();
+        if (!nm.includes("gum")) {
+          const tb = new THREE.Box3().setFromObject(obj);
+          box.expandByPoint(new THREE.Vector3(tb.min.x, Math.max(tb.min.y, gumBoxLocal.min.y), tb.min.z));
+          box.expandByPoint(tb.max);
+        }
+      });
 
-        // Keep ONLY lower jaw teeth (lower-left-*, lower-right-*) and lower-gum
-        const toRemove = [];
-        let gumMesh = null;
-        root.traverse((obj) => {
-          if (!obj.isMesh) return;
-          const nm = (obj.name || (obj.parent && obj.parent.name) || "").toLowerCase();
-          if (!nm.startsWith("lower-")) {
-            toRemove.push(obj);
-          } else if (nm.includes("gum")) {
-            gumMesh = obj;
-          }
-        });
-        toRemove.forEach((m) => {
-          if (m.parent) m.parent.remove(m);
-        });
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      const scale = 1.68 / (Math.max(size.x, size.y, size.z) || 1);
+      root.scale.setScalar(scale);
+      root.position.sub(center.multiplyScalar(scale));
+      modelGroup.add(root);
 
-        // Measure lower-gum bounds BEFORE normalizing so we can clip tooth roots cleanly below the gum
-        root.updateMatrixWorld(true);
-        const gumBoxLocal = gumMesh ? new THREE.Box3().setFromObject(gumMesh) : new THREE.Box3().setFromObject(root);
-        const box = gumBoxLocal.clone();
-        root.traverse((obj) => {
-          if (!obj.isMesh) return;
-          const nm = (obj.name || (obj.parent && obj.parent.name) || "").toLowerCase();
-          if (!nm.includes("gum")) {
-            const tb = new THREE.Box3().setFromObject(obj);
-            box.expandByPoint(new THREE.Vector3(tb.min.x, Math.max(tb.min.y, gumBoxLocal.min.y), tb.min.z));
-            box.expandByPoint(tb.max);
-          }
-        });
+      root.updateMatrixWorld(true);
+      const gumBoxWorld = gumMesh ? new THREE.Box3().setFromObject(gumMesh) : new THREE.Box3().setFromObject(root);
+      const gumH = gumBoxWorld.max.y - gumBoxWorld.min.y;
+      const clipY = gumBoxWorld.min.y + gumH * 0.14;
+      const rootClipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -clipY);
 
-        const size = box.getSize(new THREE.Vector3());
-        const center = box.getCenter(new THREE.Vector3());
-        const maxDim = Math.max(size.x, size.y, size.z) || 1;
-        const normScale = 2.05 / maxDim;
+      wireMat.clippingPlanes = [rootClipPlane];
+      depthMat.clippingPlanes = [rootClipPlane];
+      slMaterial.clippingPlanes = [rootClipPlane];
 
-        root.scale.setScalar(normScale);
-        root.position.sub(center.multiplyScalar(normScale));
-        modelGroup.add(root);
+      const cloudPos = [];
+      const cloudCol = [];
+      const tmp = new THREE.Vector3();
 
-        // World-space Y clipping plane placed slightly inside the bottom of lower-gum
-        root.updateMatrixWorld(true);
-        const gumBoxWorld = gumMesh ? new THREE.Box3().setFromObject(gumMesh) : new THREE.Box3().setFromObject(root);
-        const gumH = gumBoxWorld.max.y - gumBoxWorld.min.y;
-        const clipY = gumBoxWorld.min.y + gumH * 0.14;
-        const rootClipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -clipY);
+      const meshList = [];
+      root.traverse((obj) => {
+        if (obj.isMesh) meshList.push(obj);
+      });
 
-        // Apply clipping plane to alternative render modes and structured-light overlay
-        wireMat.clippingPlanes = [rootClipPlane];
-        depthMat.clippingPlanes = [rootClipPlane];
-        structuredLightMat.clippingPlanes = [rootClipPlane];
+      // Refined architectural dental-cast materials (no Play-Doh pink)
+      const toothMat = new THREE.MeshStandardMaterial({
+        color: 0xf1f0eb,
+        roughness: 0.3,
+        metalness: 0.05,
+        side: THREE.DoubleSide,
+        clippingPlanes: [rootClipPlane],
+      });
+      const gumMat = new THREE.MeshStandardMaterial({
+        color: 0xbec1bf,
+        roughness: 0.84,
+        metalness: 0.04,
+        side: THREE.DoubleSide,
+      });
 
-        // Build point cloud geometry and surface-projected structured-light overlay meshes
-        const cloudPositions = [];
-        const cloudColors = [];
-        const tmpV = new THREE.Vector3();
+      for (const obj of meshList) {
+        const nm = (obj.name || (obj.parent && obj.parent.name) || "").toLowerCase();
+        const isGum = nm.includes("gum");
+        obj.material = isGum ? gumMat : toothMat;
+        solidEntries.push({ mesh: obj, originalMat: obj.material });
 
-        root.traverse((obj) => {
-          if (!obj.isMesh) return;
-          const nm = (obj.name || (obj.parent && obj.parent.name) || "").toLowerCase();
-          const isGum = nm.includes("gum");
-          if (!isGum && obj.material) {
-            obj.material = obj.material.clone();
-            obj.material.clippingPlanes = [rootClipPlane];
-            obj.material.side = THREE.DoubleSide;
-          } else if (isGum && obj.material) {
-            obj.material = obj.material.clone();
-            obj.material.side = THREE.DoubleSide;
-          }
-          solidEntries.push({ mesh: obj, originalMat: obj.material });
+        // Attach structured-light overlay directly as a child of each mesh so transforms match 100%
+        const ov = new THREE.Mesh(obj.geometry, slMaterial);
+        ov.renderOrder = 2;
+        obj.add(ov);
+        overlayMeshes.push(ov);
 
-          // Clone transform into additive structured-light projection overlay
-          const ov = new THREE.Mesh(obj.geometry, structuredLightMat);
-          ov.matrixAutoUpdate = false;
-          ov.matrix.copy(obj.matrixWorld);
-          ov.renderOrder = 2;
-          scanOverlayGroup.add(ov);
-          const posAttr = obj.geometry.attributes.position;
-          const step = Math.max(1, Math.floor(posAttr.count / 900));
-          const matColor = obj.material && obj.material.color ? obj.material.color : new THREE.Color(0xdbe4e8);
-          for (let i = 0; i < posAttr.count; i += step) {
-            tmpV.fromBufferAttribute(posAttr, i).applyMatrix4(obj.matrixWorld);
-            if (!isGum && tmpV.y < clipY) continue;
-            cloudPositions.push(tmpV.x, tmpV.y, tmpV.z);
-            cloudColors.push(matColor.r, matColor.g, matColor.b);
-          }
-        });
-
-        const cloudGeo = new THREE.BufferGeometry();
-        cloudGeo.setAttribute("position", new THREE.Float32BufferAttribute(cloudPositions, 3));
-        cloudGeo.setAttribute("color", new THREE.Float32BufferAttribute(cloudColors, 3));
-        const cloudMat = new THREE.PointsMaterial({
-          size: 0.022,
-          vertexColors: true,
-          transparent: true,
-          opacity: 0.9,
-          sizeAttenuation: true,
-        });
-        cloudPoints = new THREE.Points(cloudGeo, cloudMat);
-        cloudPoints.visible = false;
-        scene.add(cloudPoints);
-
-        // Frame lower arch from a crisp intraoral occlusal-front angle
-        gridHelper.position.y = gumBoxWorld.min.y - 0.1;
-        camera.position.set(0.22, 1.38, 2.5);
-        controls.target.set(0, (gumBoxWorld.max.y + gumBoxWorld.min.y) * 0.5, 0);
-        controls.update();
-
-        applyScanMode(state.scanMode);
-      },
-      undefined,
-      (err) => {
-        console.error("Failed to load teeth.glb:", err);
-        if (readout) {
-          readout.textContent = window.location.protocol === "file:"
-            ? "serve via http to load glb"
-            : "model load failed";
+        const pos = obj.geometry.attributes.position;
+        const step = Math.max(1, Math.floor(pos.count / 900));
+        const col = isGum ? new THREE.Color(0x888f93) : new THREE.Color(0x1f8fa8);
+        for (let i = 0; i < pos.count; i += step) {
+          tmp.fromBufferAttribute(pos, i).applyMatrix4(obj.matrixWorld);
+          if (!isGum && tmp.y < clipY) continue;
+          cloudPos.push(tmp.x, tmp.y, tmp.z);
+          cloudCol.push(col.r, col.g, col.b);
         }
       }
-    );
 
-    function resize() {
-      const r = canvas.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0) return;
-      camera.aspect = r.width / r.height;
+      const cGeo = new THREE.BufferGeometry();
+      cGeo.setAttribute("position", new THREE.Float32BufferAttribute(cloudPos, 3));
+      cGeo.setAttribute("color", new THREE.Float32BufferAttribute(cloudCol, 3));
+      cloudPoints = new THREE.Points(cGeo, new THREE.PointsMaterial({ size: 0.024, vertexColors: true, transparent: true, opacity: 0.9 }));
+      cloudPoints.visible = false;
+      archPivot.add(cloudPoints);
+
+      applyMode(state.mode);
+    });
+
+    function onResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
-      renderer.setSize(r.width, r.height, false);
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
     }
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", onResize);
+    $$("[data-mode]").forEach((b) => b.addEventListener("click", () => applyMode(b.dataset.mode)));
 
-    // Sync mode buttons & focus slider to WebGL camera/materials
-    $$("[data-scan-mode]").forEach((btn) => {
-      btn.addEventListener("click", () => applyScanMode(btn.dataset.scanMode));
-    });
-
-    $("#focusSlider").addEventListener("input", (e) => {
-      state.focus = Number(e.target.value) / 100;
-      camera.fov = 48 - state.focus * 22;
-      camera.updateProjectionMatrix();
-      if (cloudPoints && cloudPoints.material) {
-        cloudPoints.material.size = 0.032 - state.focus * 0.015;
-      }
-      if (readout) readout.textContent = `${state.scanMode}, f/${state.focus.toFixed(2)}`;
-    });
-
-    $("#themeToggle").addEventListener("click", () => {
-      requestAnimationFrame(() => { scene.background = new THREE.Color(getCanvasBg()); });
-    });
+    // Smooth scroll-linked positioning & rotation (shifts right in hero, softens centered behind lower sections)
+    let scrollP = 0;
+    function updateScrollProgress() {
+      const maxS = Math.max(1, window.innerHeight);
+      scrollP = Math.min(1, window.scrollY / maxS);
+    }
+    window.addEventListener("scroll", updateScrollProgress, { passive: true });
+    updateScrollProgress();
 
     let t = 0;
     function animate() {
       requestAnimationFrame(animate);
+      const desktop = window.innerWidth > 980;
+      const targetX = desktop ? (0.72 * (1 - scrollP)) : 0;
+      const targetY = desktop ? (-0.06 - 0.1 * scrollP) : (-0.36 * (1 - scrollP));
+      const targetScale = 1 - scrollP * 0.22;
+
+      archPivot.position.x += (targetX - archPivot.position.x) * 0.08;
+      archPivot.position.y += (targetY - archPivot.position.y) * 0.08;
+      archPivot.scale.setScalar(archPivot.scale.x + (targetScale - archPivot.scale.x) * 0.08);
       if (!reduced) {
         t += 0.016;
-        structuredLightUniforms.uTime.value = t;
-        structuredLightUniforms.uScanX.value = Math.sin(t * 0.72) * 1.15;
-      } else {
-        scanOverlayGroup.visible = false;
+        slUniforms.uTime.value = t;
+
+        // Glide the small square scanner FOV calmly along the U-shaped dental arch curve
+        const u = Math.sin(t * 0.22); // -1 (left molar) .. 0 (incisors) .. +1 (right molar)
+        const archLocalX = u * 0.62;
+        const archLocalZ = 0.42 - (u * u) * 0.85;
+        const archWorld = new THREE.Vector3(archLocalX, 0.08, archLocalZ).applyMatrix4(archPivot.matrixWorld);
+        slUniforms.uScanCenter.value.copy(archWorld);
+
+        // Ultra-fast flat RGB-W texture-capture strobes (~70ms each) between blue fringe projection
+        // Every 1.2s: 0..0.92s = fine blue fringes, 0.92..1.20s = quick solid R/G/B/W flash
+        const period = 1.2;
+        const p = t % period;
+        if (p > 0.92) {
+          const stepIdx = Math.min(3, Math.floor(((p - 0.92) / 0.28) * 4));
+          const flashPalette = [0xf2413a, 0x22c46b, 0x2878ff, 0xffffff];
+          slUniforms.uFlashColor.value.setHex(flashPalette[stepIdx]);
+          const local = (((p - 0.92) / 0.28) * 4) % 1;
+          slUniforms.uFlashAmount.value = Math.sin(local * Math.PI);
+        } else {
+          slUniforms.uFlashAmount.value = 0.0;
+        }
+
+        archPivot.rotation.y += ((Math.sin(t * 0.22) * 0.22 + scrollP * 0.8) - archPivot.rotation.y) * 0.04;
       }
+
       controls.update();
       renderer.render(scene, camera);
     }
@@ -721,65 +617,52 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
   }
 
   /* ---------------- Wire Events ---------------- */
-  applyTheme(state.theme);
+  renderExperience();
   renderPillars();
-  renderTrajectoryPanel();
-  renderSkillFilters();
-  renderSkillsList();
-  renderRadar();
+  renderFilters();
+  renderSkills();
   renderProjects();
-  initOpticalCanvas();
+  initFullBleedScan();
 
   document.addEventListener("pointermove", (e) => {
     const el = $("#coordReadout");
     if (!el) return;
-    el.textContent = `x:${String(Math.round(e.clientX)).padStart(3, "0")} y:${String(Math.round(e.clientY)).padStart(3, "0")}`;
+    el.innerHTML = `<span>x: ${((e.clientX / window.innerWidth) * 100).toFixed(2)}</span><span>y: ${((e.clientY / window.innerHeight) * 100).toFixed(2)}</span>`;
   }, { passive: true });
 
-  $("#themeToggle").addEventListener("click", () => {
-    applyTheme(state.theme === "light" ? "dark" : "light");
+  // Active section index indicator in left margin
+  const sectionLabels = {
+    hero: "01 / Scan",
+    experience: "02 / Experience",
+    audit: "03 / Audit",
+    projects: "04 / Projects",
+    contact: "05 / Contact",
+  };
+  const io = new IntersectionObserver((entries) => {
+    for (const ent of entries) {
+      if (ent.isIntersecting && sectionLabels[ent.target.id]) {
+        $("#sectionIndex").textContent = sectionLabels[ent.target.id];
+      }
+    }
+  }, { threshold: 0.35 });
+  Object.keys(sectionLabels).forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) io.observe(el);
   });
+
+  $$("[data-lens]").forEach((b) => b.addEventListener("click", () => {
+    state.lens = b.dataset.lens;
+    $$("[data-lens]").forEach((x) => x.classList.toggle("is-active", x === b));
+    renderSkills();
+  }));
+
+  $$("[data-copy]").forEach((btn) => btn.addEventListener("click", async () => {
+    const val = btn.dataset.copy;
+    try { await navigator.clipboard.writeText(val); } catch { /* ignore */ }
+    showToast(`Copied ${val}`);
+  }));
 
   $("#printBtn").addEventListener("click", () => window.print());
-
-  $$("#timelineTabs .caliper-stop").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.activeStop = Number(btn.dataset.stop);
-      renderTrajectoryPanel();
-    });
-  });
-
-  $$("[data-scan-mode]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.scanMode = btn.dataset.scanMode;
-      $$("[data-scan-mode]").forEach((b) => b.classList.toggle("is-active", b === btn));
-    });
-  });
-
-  $("#focusSlider").addEventListener("input", (e) => {
-    state.focus = Number(e.target.value) / 100;
-  });
-
-  $$("[data-lens]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.skillLens = btn.dataset.lens;
-      $$("[data-lens]").forEach((b) => b.classList.toggle("is-active", b === btn));
-      renderSkillsList();
-    });
-  });
-
-  $$("[data-copy]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const text = btn.getAttribute("data-copy");
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast(`Copied: ${text}`);
-      } catch {
-        showToast(text);
-      }
-    });
-  });
-
   $("#drawerClose").addEventListener("click", closeDrawer);
   $("#drawerBackdrop").addEventListener("click", closeDrawer);
   document.addEventListener("keydown", (e) => {
