@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Sina Hasanabadi: Product &amp; Optical Systems</title>
+  <meta name="description" content="Interactive digital CV of Sina Hasanabadi: CEO & Product Manager at MDPA Vision, industrial designer, 3D scanning, optics, computer vision, and AI systems." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="topbar" id="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-group">
+        <a href="#hero" class="brand-mark" aria-label="Sina Hasanabadi">
+          <svg class="brand-glyph" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" />
+            <circle cx="12" cy="12" r="2.2" />
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+          </svg>
+          <span class="brand-name">Sina Hasanabadi</span>
+        </a>
+        <span class="coord-readout mono" id="coordReadout" aria-hidden="true">x:000 y:000</span>
+      </div>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#trajectory">Experience</a>
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="tool-btn" id="themeToggle" aria-label="Toggle light and dark theme" title="Toggle theme">
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l1.41 1.41M19.07 4.93l1.41 1.41" />
+          </svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+          </svg>
+        </button>
+        <button type="button" class="tool-btn print-btn" id="printBtn">Print CV</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero: Asymmetric Optical Calibration Bench -->
+    <section class="hero" id="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1 class="hero-title">From optics and hardware to product architecture</h1>
+          <p class="hero-lead">
+            Sina Hasanabadi, 25, Industrial Design (Semnan University). CEO and Product Manager at MDPA Vision, building an intraoral 3D scanner.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#projects" class="btn btn-primary">Explore projects</a>
+            <a href="#contact" class="btn btn-secondary">Get in touch</a>
+          </div>
+
+          <dl class="hero-facts">
+            <div>
+              <dt>Current</dt>
+              <dd>MDPA Vision &amp; Ganjineh Digital</dd>
+            </div>
+            <div>
+              <dt>Focus</dt>
+              <dd>3D scanning, optics, AI, product</dd>
+            </div>
+            <div>
+              <dt>Direct</dt>
+              <dd><button type="button" class="inline-copy mono" data-copy="+989995002428">+98 999 500 2428</button></dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Interactive 3D Intraoral Dental Arch Scan Viewport -->
+        <div class="hero-stage" aria-label="Interactive 3D intraoral dental arch scan">
+          <div class="stage-frame">
+            <div class="stage-header">
+              <span class="stage-title">Intraoral scan preview</span>
+              <span class="stage-readout mono" id="scanReadout">solid, f/0.62</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="opticalCanvas" width="640" height="512" aria-label="Interactive 3D dental arch model"></canvas>
+              <div class="reticle-corner rc-1" aria-hidden="true"></div>
+              <div class="reticle-corner rc-2" aria-hidden="true"></div>
+              <div class="reticle-corner rc-3" aria-hidden="true"></div>
+              <div class="reticle-corner rc-4" aria-hidden="true"></div>
+            </div>
+            <div class="stage-controls">
+              <div class="mode-switch" role="group" aria-label="Scan render mode">
+                <button type="button" class="mode-btn is-active" data-scan-mode="solid">Solid</button>
+                <button type="button" class="mode-btn" data-scan-mode="wire">Mesh</button>
+                <button type="button" class="mode-btn" data-scan-mode="cloud">Cloud</button>
+                <button type="button" class="mode-btn" data-scan-mode="depth">Depth</button>
+              </div>
+              <label class="focus-control">
+                <span>Focus</span>
+                <input type="range" id="focusSlider" min="0" max="100" value="62" />
+              </label>
+            </div>
+            <p class="stage-hint">Drag to orbit, switch render modes, or pull focus</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Profile Pillars -->
+    <section class="band-section" id="overview">
+      <div class="container">
+        <div class="section-head">
+          <h2>Cross-disciplinary profile</h2>
+          <p>
+            My edge is connecting hardware, imaging, AI, and product strategy into one working system. The numbers below reflect candid capability estimates, with dispersion tracked as the main risk.
+          </p>
+        </div>
+
+        <div class="pillar-grid" id="pillarGrid"></div>
+      </div>
+    </section>
+
+    <!-- Experience & Education -->
+    <section class="trajectory-section" id="trajectory">
+      <div class="container">
+        <div class="section-head">
+          <h2>Experience and education</h2>
+          <p>Select each stop to inspect the role and focus area.</p>
+        </div>
+
+        <div class="caliper-layout">
+          <div class="caliper-rail" role="tablist" aria-label="Experience timeline" id="timelineTabs">
+            <button type="button" class="caliper-stop is-active" role="tab" aria-selected="true" data-stop="0">
+              <span class="stop-year mono">2022+</span>
+              <span class="stop-title">MDPA Vision</span>
+              <span class="stop-sub">CEO &amp; Product Manager</span>
+            </button>
+            <button type="button" class="caliper-stop" role="tab" aria-selected="false" data-stop="1">
+              <span class="stop-year mono">Current</span>
+              <span class="stop-title">Ganjineh Digital</span>
+              <span class="stop-sub">Novel systems development</span>
+            </button>
+            <button type="button" class="caliper-stop" role="tab" aria-selected="false" data-stop="2">
+              <span class="stop-year mono">~2Y</span>
+              <span class="stop-title">Ministry of Industry</span>
+              <span class="stop-sub">Industrial Estates Advisor</span>
+            </button>
+            <button type="button" class="caliper-stop" role="tab" aria-selected="false" data-stop="3">
+              <span class="stop-year mono">B.Sc.</span>
+              <span class="stop-title">Semnan University</span>
+              <span class="stop-sub">Industrial Design</span>
+            </button>
+          </div>
+
+          <div class="caliper-panel" role="tabpanel" id="timelinePanel" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skill Audit -->
+    <section class="skills-section" id="skills">
+      <div class="container">
+        <div class="section-head">
+          <h2>Skill audit</h2>
+          <p>Estimated from real projects and engineering discussions. Lower-confidence technical skills listed in my bio are marked separately.</p>
+        </div>
+
+        <div class="skills-toolbar">
+          <div class="filter-strip" role="group" aria-label="Filter skill category" id="skillFilters"></div>
+          <div class="lens-toggle" role="group" aria-label="Switch visualization">
+            <button type="button" class="lens-btn is-active" data-lens="bars">Bars</button>
+            <button type="button" class="lens-btn" data-lens="radar">Radar</button>
+          </div>
+        </div>
+
+        <div class="skills-grid">
+          <div class="skills-list-panel" id="skillsList"></div>
+          <aside class="skills-radar-panel" aria-label="Domain profile radar">
+            <h3>Profile summary (out of 100)</h3>
+            <div class="radar-wrap" id="radarWrap"></div>
+            <div class="bio-stack-note">
+              <h4>Additional technical stack (awaiting code audit)</h4>
+              <div class="stack-tags">
+                <span class="tag-item">Rust</span>
+                <span class="tag-item">C++</span>
+                <span class="tag-item">OpenCV</span>
+                <span class="tag-item">Open3D</span>
+                <span class="tag-item">SLAM</span>
+                <span class="tag-item">YOLO</span>
+                <span class="tag-item">Embedded / Linux</span>
+                <span class="tag-item">English: Upper-Intermediate</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section class="projects-section" id="projects">
+      <div class="container">
+        <div class="section-head">
+          <h2>Selected projects</h2>
+          <p>Click any card to open its specification sheet.</p>
+        </div>
+
+        <div class="projects-grid" id="projectsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="contact-section" id="contact">
+      <div class="container contact-inner">
+        <div class="contact-copy">
+          <h2>Open to product, hardware, and AI systems work</h2>
+          <p>Reach out directly to discuss an engineering build, product leadership role, or technical collaboration.</p>
+        </div>
+
+        <div class="contact-card">
+          <div class="contact-row">
+            <span class="contact-label">Phone</span>
+            <div class="contact-value-group">
+              <a class="contact-phone mono" href="tel:+989995002428">+98 999 500 2428</a>
+              <button type="button" class="btn btn-primary" data-copy="+989995002428">Copy</button>
+            </div>
+            <div class="contact-secondary mono">
+              <a href="tel:09302149282">09302149282</a>
+            </div>
+          </div>
+
+          <div class="contact-row">
+            <span class="contact-label">Email</span>
+            <div class="contact-value-group">
+              <a class="contact-link mono" href="mailto:sdkh732@gmail.com">sdkh732@gmail.com</a>
+              <button type="button" class="tool-btn" data-copy="sdkh732@gmail.com">Copy</button>
+            </div>
+          </div>
+
+          <div class="contact-row">
+            <span class="contact-label">Profiles</span>
+            <div class="contact-links">
+              <a class="tag-link mono" href="https://github.com/sdkh732" target="_blank" rel="noopener noreferrer">github.com/sdkh732</a>
+              <a class="tag-link mono" href="https://linkedin.com/in/sina-hasanabadi" target="_blank" rel="noopener noreferrer">linkedin.com/in/sina-hasanabadi</a>
+            </div>
+          </div>
+
+          <div class="contact-row">
+            <span class="contact-label">Languages</span>
+            <span class="contact-value">Persian (Native), English (Upper-Intermediate)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Sina Hasanabadi</p>
+      <a class="footer-link mono" href="mailto:sdkh732@gmail.com">sdkh732@gmail.com</a>
+    </div>
+  </footer>
+
+  <!-- Project Specification Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="spec-drawer" id="specDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+    <div class="drawer-head">
+      <span class="drawer-code mono" id="drawerCode">PRJ-01</span>
+      <button type="button" class="tool-btn drawer-close" id="drawerClose" aria-label="Close drawer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <noscript>
+    <div class="noscript-bar">Enable JavaScript to interact with the 3D scan viewport and skill filters.</div>
+  </noscript>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
