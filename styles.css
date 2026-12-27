@@ -858,11 +858,6 @@ main {
 
 /* Responsive */
 @media (max-width: 1160px) {
-  .margin-left,
-  .margin-right {
-    display: none;
-  }
-
   .editorial-section {
     padding-inline: var(--gutter);
   }
@@ -878,51 +873,92 @@ main {
     grid-template-columns: minmax(0, 1fr);
     min-height: 100svh;
     padding-inline: 24px;
-    padding-top: 112px;
-    padding-bottom: 56px;
+    padding-top: 104px;
+    padding-bottom: 52px;
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 12px;
   }
 
   .hero-content {
     position: static;
-    padding-block: 12px 0;
+    padding-block: 16px 0;
     max-width: 100%;
   }
 
+  .hero-meta {
+    margin-bottom: 12px;
+    font-size: 13.5px;
+  }
+
   .title-sans {
-    font-size: clamp(2.55rem, 11vw, 3.6rem);
+    font-size: clamp(2.65rem, 11.5vw, 3.6rem);
   }
 
   .title-serif {
-    font-size: clamp(2.85rem, 12vw, 4rem);
+    font-size: clamp(2.95rem, 12.5vw, 4rem);
   }
 
   .hero-lead {
-    font-size: 15px;
-    margin-bottom: 22px;
-    max-width: 36ch;
+    font-size: 14px;
+    line-height: 1.55;
+    margin-bottom: 18px;
+    max-width: 34ch;
   }
 
   .hero-actions {
     margin-bottom: 0;
-    gap: 12px;
+    gap: 10px;
   }
 
   .btn-solid,
   .btn-line {
-    height: 42px;
-    padding-inline: 18px;
-    font-size: 13.5px;
+    height: 38px;
+    padding-inline: 16px;
+    font-size: 13px;
   }
 
-  /* Move bare mode strip to bottom-center of mobile hero matching mockup */
+  /* Subtle editorial margin rulers on mobile matching approved v3 concept */
+  .margin-left,
+  .margin-right {
+    display: flex;
+    top: 120px;
+    bottom: 64px;
+    padding-block: 0;
+    font-size: 9.5px;
+    opacity: 0.72;
+  }
+
+  .margin-left {
+    left: 14px;
+    justify-content: flex-end;
+    gap: 14px;
+  }
+
+  .margin-left .margin-top-info {
+    display: none;
+  }
+
+  .margin-right {
+    right: 14px;
+    justify-content: flex-start;
+    gap: 16px;
+  }
+
+  .ruler-ticks {
+    height: 76px;
+    width: 9px;
+  }
+
+  .cross-tick {
+    width: 16px;
+  }
+
   .scan-bar {
     position: absolute;
-    bottom: 22px;
+    bottom: 20px;
     left: 0;
     right: 0;
     justify-content: center;
@@ -932,13 +968,12 @@ main {
   }
 
   .mode-strip {
-    gap: 22px;
+    gap: 20px;
   }
 
   /* Disable touch orbit on mobile — scroll drives rotation cleanly */
   .orbit-zone {
-    height: 36svh;
-    pointer-events: none;
+    display: none;
   }
 
   .editorial-section {
