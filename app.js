@@ -353,6 +353,8 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     const slUniforms = {
       uTime: { value: 0 },
       uScanCenter: { value: new THREE.Vector3(0, 0.1, 0.2) },
+      uHalfSize: { value: 0.22 },
+      uFreqScale: { value: 1.0 },
       uFringeColor: { value: new THREE.Color(0x1468d6) }, // Always crisp cobalt-blue fringe lines
       uFlashColor: { value: new THREE.Color(0xffffff) },
       uFlashAmount: { value: 0.0 }, // 0 = blue fringe lines, 1 = brief flat RGB-W capture strobe
@@ -383,6 +385,8 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
         #include <clipping_planes_pars_fragment>
         uniform float uTime;
         uniform vec3 uScanCenter;
+        uniform float uHalfSize;
+        uniform float uFreqScale;
         uniform vec3 uFringeColor;
         uniform vec3 uFlashColor;
         uniform float uFlashAmount;
@@ -390,21 +394,23 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
         varying vec3 vWorldNormal;
         void main() {
           #include <clipping_planes_fragment>
-          // Small square optical projection patch (FOV window) in XZ gliding along the arch
+          // Small square optical projection patch (FOV window) scaled proportionally with the arch
           vec2 d = vWorldPos.xz - uScanCenter.xz;
-          float halfSize = 0.22;
+          float halfSize = uHalfSize;
           vec2 ad = abs(d);
-          float inBox = (1.0 - smoothstep(halfSize - 0.016, halfSize + 0.006, ad.x))
-                      * (1.0 - smoothstep(halfSize - 0.016, halfSize + 0.006, ad.y));
+          float edgeSoft = max(0.008, uHalfSize * 0.075);
+          float inBox = (1.0 - smoothstep(halfSize - edgeSoft, halfSize + edgeSoft * 0.4, ad.x))
+                      * (1.0 - smoothstep(halfSize - edgeSoft, halfSize + edgeSoft * 0.4, ad.y));
           if (inBox < 0.01) discard;
 
           // Thin projected FOV hairline border
-          float edgeX = smoothstep(halfSize - 0.016, halfSize - 0.004, ad.x) * step(ad.x, halfSize + 0.003);
-          float edgeZ = smoothstep(halfSize - 0.016, halfSize - 0.004, ad.y) * step(ad.y, halfSize + 0.003);
+          float bW = max(0.006, uHalfSize * 0.06);
+          float edgeX = smoothstep(halfSize - bW, halfSize - bW * 0.25, ad.x) * step(ad.x, halfSize + 0.003);
+          float edgeZ = smoothstep(halfSize - bW, halfSize - bW * 0.25, ad.y) * step(ad.y, halfSize + 0.003);
           float border = clamp(edgeX + edgeZ, 0.0, 1.0) * inBox;
 
-          // Ultra-fine, high-density BLUE structured-light micro-fringe lines
-          float phase = (d.x * 340.0 + d.y * 115.0 + vWorldPos.y * 72.0) - uTime * 11.0;
+          // Ultra-fine, high-density BLUE structured-light micro-fringe lines scaled with arch
+          float phase = (d.x * 340.0 + d.y * 115.0 + vWorldPos.y * 72.0) * uFreqScale - uTime * 11.0;
           float fineFringe = smoothstep(0.24, 0.76, 0.5 + 0.5 * sin(phase));
 
           float facing = clamp(dot(normalize(vWorldNormal), normalize(vec3(0.12, 0.88, 0.45))), 0.24, 1.0);
@@ -581,15 +587,20 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       requestAnimationFrame(animate);
       const desktop = window.innerWidth > 980;
       const aspect = Math.max(0.42, camera.aspect || 1);
-      // Scale cleanly for portrait mobile screens so the entire arch fits comfortably
-      const baseScale = desktop ? 1.0 : Math.min(0.76, aspect * 0.92);
+      // Scale cleanly for portrait mobile screens so the entire arch fits comfortably BELOW hero text
+      const baseScale = desktop ? 1.0 : Math.min(0.66, aspect * 0.88);
       const targetX = desktop ? (0.72 * (1 - scrollP)) : 0;
-      const targetY = desktop ? (-0.06 - 0.1 * scrollP) : (-0.34 - 0.08 * scrollP);
+      const targetY = desktop ? (-0.06 - 0.1 * scrollP) : (-0.52 - 0.06 * scrollP);
       const targetScale = baseScale * (1 - scrollP * 0.18);
 
       archPivot.position.x += (targetX - archPivot.position.x) * 0.08;
       archPivot.position.y += (targetY - archPivot.position.y) * 0.08;
-      archPivot.scale.setScalar(archPivot.scale.x + (targetScale - archPivot.scale.x) * 0.08);
+      const curScale = archPivot.scale.x + (targetScale - archPivot.scale.x) * 0.08;
+      archPivot.scale.setScalar(curScale);
+
+      // Keep the structured-light square FOV and fringe density strictly proportional to arch scale
+      slUniforms.uHalfSize.value = 0.22 * curScale;
+      slUniforms.uFreqScale.value = 1.0 / Math.max(0.25, curScale);
       if (!reduced) {
         t += 0.016;
         slUniforms.uTime.value = t;
