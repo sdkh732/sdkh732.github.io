@@ -455,21 +455,73 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     gridHelper.position.y = -0.82;
     scene.add(gridHelper);
 
-    // Thin laser scan plane sweeping across X
-    const laserGeo = new THREE.PlaneGeometry(0.012, 2.6);
-    const laserMat = new THREE.MeshBasicMaterial({
-      color: 0xd94f38,
+    // Surface-projected structured-light shader (wraps stripes directly over 3D teeth & gums)
+    const structuredLightUniforms = {
+      uTime: { value: 0 },
+      uScanX: { value: 0 },
+      uColorFringe: { value: new THREE.Color(0x3ec8f0) },
+      uColorLaser: { value: new THREE.Color(0xf05d43) },
+    };
+
+    const structuredLightMat = new THREE.ShaderMaterial({
+      uniforms: structuredLightUniforms,
+      clipping: true,
       transparent: true,
-      opacity: 0.42,
-      side: THREE.DoubleSide,
       depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+      vertexShader: `
+        #include <clipping_planes_pars_vertex>
+        varying vec3 vWorldPos;
+        varying vec3 vWorldNormal;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          vWorldNormal = normalize(mat3(modelMatrix) * normal);
+          vec4 mvPosition = viewMatrix * wp;
+          gl_Position = projectionMatrix * mvPosition;
+          #include <clipping_planes_vertex>
+        }
+      `,
+      fragmentShader: `
+        #include <clipping_planes_pars_fragment>
+        uniform float uTime;
+        uniform float uScanX;
+        uniform vec3 uColorFringe;
+        uniform vec3 uColorLaser;
+        varying vec3 vWorldPos;
+        varying vec3 vWorldNormal;
+        void main() {
+          #include <clipping_planes_fragment>
+          float d = vWorldPos.x - uScanX;
+          float band = exp(-(d * d) / 0.14);
+          if (band < 0.01) discard;
+
+          // Diagonal sinusoidal fringe pattern wrapped over 3D surface coordinates
+          float phase = vWorldPos.x * 48.0 + vWorldPos.z * 28.0 + vWorldPos.y * 14.0 - uTime * 2.4;
+          float stripes = smoothstep(0.15, 0.85, 0.5 + 0.5 * sin(phase));
+          float fineGrid = 0.72 + 0.28 * sin(vWorldPos.y * 62.0);
+
+          // Grazing-angle attenuation so light projects like a real optical head above/front
+          float projFacing = clamp(dot(normalize(vWorldNormal), normalize(vec3(0.0, 0.82, 0.56))), 0.18, 1.0);
+
+          // Sharp center optical line following the tooth contour
+          float centerLine = exp(-(d * d) / 0.00055);
+
+          vec3 col = uColorFringe * stripes * fineGrid * band * 0.62 * projFacing
+                   + uColorLaser * centerLine * 0.95;
+          float alpha = clamp((stripes * band * 0.55 * projFacing) + centerLine * 0.9, 0.0, 1.0);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `,
     });
-    const laserPlane = new THREE.Mesh(laserGeo, laserMat);
-    laserPlane.rotation.y = Math.PI / 2;
-    scene.add(laserPlane);
 
     const modelGroup = new THREE.Group();
+    const scanOverlayGroup = new THREE.Group();
     scene.add(modelGroup);
+    scene.add(scanOverlayGroup);
 
     const solidEntries = [];
     const wireMat = new THREE.MeshBasicMaterial({ color: 0x9ed4e8, wireframe: true, transparent: true, opacity: 0.58 });
@@ -480,9 +532,11 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       if (solidEntries.length === 0) return;
       if (mode === "cloud") {
         modelGroup.visible = false;
+        scanOverlayGroup.visible = false;
         if (cloudPoints) cloudPoints.visible = true;
       } else {
         modelGroup.visible = true;
+        scanOverlayGroup.visible = !reduced && (mode === "solid" || mode === "depth");
         if (cloudPoints) cloudPoints.visible = false;
         for (const entry of solidEntries) {
           if (mode === "wire") entry.mesh.material = wireMat;
@@ -548,11 +602,12 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
         const clipY = gumBoxWorld.min.y + gumH * 0.14;
         const rootClipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -clipY);
 
-        // Apply clipping plane to alternative render modes too so Mesh/Depth never show roots
+        // Apply clipping plane to alternative render modes and structured-light overlay
         wireMat.clippingPlanes = [rootClipPlane];
         depthMat.clippingPlanes = [rootClipPlane];
+        structuredLightMat.clippingPlanes = [rootClipPlane];
 
-        // Build point cloud geometry from clipped lower-arch vertices only
+        // Build point cloud geometry and surface-projected structured-light overlay meshes
         const cloudPositions = [];
         const cloudColors = [];
         const tmpV = new THREE.Vector3();
@@ -570,6 +625,13 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
             obj.material.side = THREE.DoubleSide;
           }
           solidEntries.push({ mesh: obj, originalMat: obj.material });
+
+          // Clone transform into additive structured-light projection overlay
+          const ov = new THREE.Mesh(obj.geometry, structuredLightMat);
+          ov.matrixAutoUpdate = false;
+          ov.matrix.copy(obj.matrixWorld);
+          ov.renderOrder = 2;
+          scanOverlayGroup.add(ov);
           const posAttr = obj.geometry.attributes.position;
           const step = Math.max(1, Math.floor(posAttr.count / 900));
           const matColor = obj.material && obj.material.color ? obj.material.color : new THREE.Color(0xdbe4e8);
@@ -646,10 +708,11 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     function animate() {
       requestAnimationFrame(animate);
       if (!reduced) {
-        t += 0.012;
-        laserPlane.position.x = Math.sin(t) * 1.15;
+        t += 0.016;
+        structuredLightUniforms.uTime.value = t;
+        structuredLightUniforms.uScanX.value = Math.sin(t * 0.72) * 1.15;
       } else {
-        laserPlane.visible = false;
+        scanOverlayGroup.visible = false;
       }
       controls.update();
       renderer.render(scene, camera);
