@@ -877,10 +877,15 @@ main {
     grid-template-columns: minmax(0, 1fr);
     padding-inline: var(--gutter);
     align-content: start;
+    gap: 8px;
+  }
+
+  .hero-content {
+    padding-block: 28px 12px;
   }
 
   .orbit-zone {
-    height: 44vh;
+    height: 36svh;
   }
 
   .editorial-section {
@@ -900,13 +905,47 @@ main {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 680px) {
+  .topbar {
+    height: auto;
+  }
+
+  .topbar-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px 20px;
+    gap: 8px;
+  }
+
+  .brand-word {
+    font-size: 13px;
+    letter-spacing: 0.04em;
+  }
+
   .nav-links {
-    gap: 16px;
+    width: 100%;
+    justify-content: space-between;
+    gap: 12px;
   }
 
   .nav-links a {
     font-size: 13px;
+  }
+
+  .hero {
+    padding-top: 88px;
+  }
+
+  .hero-content {
+    padding-block: 16px 8px;
+  }
+
+  .hero-actions {
+    margin-bottom: 20px;
+  }
+
+  .orbit-zone {
+    height: 34svh;
   }
 
   .pillar-strip {
