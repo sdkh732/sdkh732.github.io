@@ -431,6 +431,8 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     const wireMat = new THREE.MeshBasicMaterial({ color: 0x1d2329, wireframe: true, transparent: true, opacity: 0.38 });
     const depthMat = new THREE.MeshNormalMaterial({ flatShading: false });
     let cloudPoints = null;
+    let baseClipPlane = null;
+    const activeClipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 10);
 
     function applyMode(mode) {
       state.mode = mode;
@@ -491,11 +493,14 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       const gumBoxWorld = gumMesh ? new THREE.Box3().setFromObject(gumMesh) : new THREE.Box3().setFromObject(root);
       const gumH = gumBoxWorld.max.y - gumBoxWorld.min.y;
       const clipY = gumBoxWorld.min.y + gumH * 0.14;
-      const rootClipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -clipY);
+      // Store clipping plane in archPivot's LOCAL space and transform it every frame
+      // so moving/scaling the arch on mobile or scroll NEVER slices into the teeth!
+      baseClipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -clipY);
+      activeClipPlane.copy(baseClipPlane);
 
-      wireMat.clippingPlanes = [rootClipPlane];
-      depthMat.clippingPlanes = [rootClipPlane];
-      slMaterial.clippingPlanes = [rootClipPlane];
+      wireMat.clippingPlanes = [activeClipPlane];
+      depthMat.clippingPlanes = [activeClipPlane];
+      slMaterial.clippingPlanes = [activeClipPlane];
 
       const cloudPos = [];
       const cloudCol = [];
@@ -512,7 +517,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
         roughness: 0.3,
         metalness: 0.05,
         side: THREE.DoubleSide,
-        clippingPlanes: [rootClipPlane],
+        clippingPlanes: [activeClipPlane],
       });
       const gumMat = new THREE.MeshStandardMaterial({
         color: 0xbec1bf,
@@ -575,9 +580,12 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     function animate() {
       requestAnimationFrame(animate);
       const desktop = window.innerWidth > 980;
+      const aspect = Math.max(0.42, camera.aspect || 1);
+      // Scale cleanly for portrait mobile screens so the entire arch fits comfortably
+      const baseScale = desktop ? 1.0 : Math.min(0.76, aspect * 0.92);
       const targetX = desktop ? (0.72 * (1 - scrollP)) : 0;
-      const targetY = desktop ? (-0.06 - 0.1 * scrollP) : (-0.36 * (1 - scrollP));
-      const targetScale = 1 - scrollP * 0.22;
+      const targetY = desktop ? (-0.06 - 0.1 * scrollP) : (-0.34 - 0.08 * scrollP);
+      const targetScale = baseScale * (1 - scrollP * 0.18);
 
       archPivot.position.x += (targetX - archPivot.position.x) * 0.08;
       archPivot.position.y += (targetY - archPivot.position.y) * 0.08;
@@ -585,7 +593,16 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       if (!reduced) {
         t += 0.016;
         slUniforms.uTime.value = t;
+        archPivot.rotation.y += ((Math.sin(t * 0.22) * 0.22 + scrollP * 0.8) - archPivot.rotation.y) * 0.04;
+      }
 
+      // Sync world matrix and lock clipping plane to the arch's current transform
+      archPivot.updateMatrixWorld(true);
+      if (baseClipPlane) {
+        activeClipPlane.copy(baseClipPlane).applyMatrix4(archPivot.matrixWorld);
+      }
+
+      if (!reduced) {
         // Glide the small square scanner FOV calmly along the U-shaped dental arch curve
         const u = Math.sin(t * 0.22); // -1 (left molar) .. 0 (incisors) .. +1 (right molar)
         const archLocalX = u * 0.62;
@@ -606,8 +623,6 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
         } else {
           slUniforms.uFlashAmount.value = 0.0;
         }
-
-        archPivot.rotation.y += ((Math.sin(t * 0.22) * 0.22 + scrollP * 0.8) - archPivot.rotation.y) * 0.04;
       }
 
       controls.update();
