@@ -336,6 +336,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     controls.enableZoom = false;
     controls.maxPolarAngle = Math.PI * 0.56;
     controls.autoRotate = false;
+    controls.enabled = window.innerWidth > 980; // Mobile: NO touch orbit, scroll rotates the arch cleanly
 
     // Refined sculptural studio lighting for ceramic teeth & matte stone gingiva
     scene.add(new THREE.HemisphereLight(0xfafcfb, 0xc2c6c4, 1.15));
@@ -498,9 +499,8 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       root.updateMatrixWorld(true);
       const gumBoxWorld = gumMesh ? new THREE.Box3().setFromObject(gumMesh) : new THREE.Box3().setFromObject(root);
       const gumH = gumBoxWorld.max.y - gumBoxWorld.min.y;
-      const clipY = gumBoxWorld.min.y + gumH * 0.14;
-      // Store clipping plane in archPivot's LOCAL space and transform it every frame
-      // so moving/scaling the arch on mobile or scroll NEVER slices into the teeth!
+      // Raise clip plane safely inside lower-gum base so ZERO tooth roots ever show on any device/angle
+      const clipY = gumBoxWorld.min.y + gumH * 0.28;
       baseClipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -clipY);
       activeClipPlane.copy(baseClipPlane);
 
@@ -569,8 +569,16 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight, false);
+      const isDesktop = window.innerWidth > 980;
+      controls.enabled = isDesktop;
+      if (!isDesktop) {
+        camera.position.set(0.08, 1.62, 3.05);
+        controls.target.set(0, 0, 0);
+        controls.update();
+      }
     }
     window.addEventListener("resize", onResize);
+    onResize();
     $$("[data-mode]").forEach((b) => b.addEventListener("click", () => applyMode(b.dataset.mode)));
 
     // Smooth scroll-linked positioning & rotation (shifts right in hero, softens centered behind lower sections)
@@ -587,24 +595,27 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       requestAnimationFrame(animate);
       const desktop = window.innerWidth > 980;
       const aspect = Math.max(0.42, camera.aspect || 1);
-      // Scale cleanly for portrait mobile screens so the entire arch fits comfortably BELOW hero text
-      const baseScale = desktop ? 1.0 : Math.min(0.66, aspect * 0.88);
+      // Match exact mobile mockup: centered cleanly in lower third, scroll-only rotation
+      const baseScale = desktop ? 1.0 : Math.min(0.56, aspect * 0.96);
       const targetX = desktop ? (0.72 * (1 - scrollP)) : 0;
-      const targetY = desktop ? (-0.06 - 0.1 * scrollP) : (-0.52 - 0.06 * scrollP);
-      const targetScale = baseScale * (1 - scrollP * 0.18);
+      const targetY = desktop ? (-0.06 - 0.1 * scrollP) : (-0.42 - 0.04 * scrollP);
+      const targetScale = baseScale * (1 - scrollP * 0.16);
 
       archPivot.position.x += (targetX - archPivot.position.x) * 0.08;
       archPivot.position.y += (targetY - archPivot.position.y) * 0.08;
       const curScale = archPivot.scale.x + (targetScale - archPivot.scale.x) * 0.08;
       archPivot.scale.setScalar(curScale);
 
-      // Keep the structured-light square FOV and fringe density strictly proportional to arch scale
+      // Keep structured-light square FOV & micro-fringe density proportional to arch scale
       slUniforms.uHalfSize.value = 0.22 * curScale;
       slUniforms.uFreqScale.value = 1.0 / Math.max(0.25, curScale);
       if (!reduced) {
         t += 0.016;
         slUniforms.uTime.value = t;
-        archPivot.rotation.y += ((Math.sin(t * 0.22) * 0.22 + scrollP * 0.8) - archPivot.rotation.y) * 0.04;
+        const rotTarget = desktop
+          ? (Math.sin(t * 0.22) * 0.22 + scrollP * 0.8)
+          : (-0.25 + scrollP * 1.15); // Mobile: smooth scroll-driven rotation
+        archPivot.rotation.y += (rotTarget - archPivot.rotation.y) * 0.06;
       }
 
       // Sync world matrix and lock clipping plane to the arch's current transform
