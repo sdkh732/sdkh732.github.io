@@ -355,9 +355,9 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     const slUniforms = {
       uTime: { value: 0 },
       uScanCenter: { value: new THREE.Vector3(0, 0.08, 0.0) },
+      uScanTangent: { value: new THREE.Vector2(1, 0) }, // Follows real arch direction at each tooth
       uArchInvMatrix: { value: new THREE.Matrix4() },
       uHalfSize: { value: 0.21 },
-      uMinTopY: { value: -0.2 },
       uFringeColor: { value: new THREE.Color(0x1468d6) }, // Always crisp cobalt-blue fringe lines
       uFlashColor: { value: new THREE.Color(0xffffff) },
       uFlashAmount: { value: 0.0 }, // 0 = blue fringe lines, 1 = brief flat RGB-W capture strobe
@@ -390,8 +390,8 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
         #include <clipping_planes_pars_fragment>
         uniform float uTime;
         uniform vec3 uScanCenter;
+        uniform vec2 uScanTangent;
         uniform float uHalfSize;
-        uniform float uMinTopY;
         uniform vec3 uFringeColor;
         uniform vec3 uFlashColor;
         uniform float uFlashAmount;
@@ -399,20 +399,27 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
         varying vec3 vArchNormal;
         void main() {
           #include <clipping_planes_fragment>
-          // Never draw on the bottom/underside below the upper gum ridge
-          if (vArchPos.y < uMinTopY) discard;
+          // Align the square FOV box with the actual tangent of the dental arch at uScanCenter
+          vec2 rel = vArchPos.xz - uScanCenter.xz;
+          vec2 fwd = normalize(uScanTangent);
+          vec2 side = vec2(-fwd.y, fwd.x);
+          vec2 d = vec2(dot(rel, fwd), dot(rel, side));
 
-          // Complete, unbroken square optical projection FOV window in arch-local XZ
-          vec2 d = vArchPos.xz - uScanCenter.xz;
+          // Relative vertical height mask from the CURRENT tooth crown (handles Curve of Spee!)
+          // Tight lower cutoff stops blue stripes from spilling down the outer front gum wall
+          float dy = vArchPos.y - uScanCenter.y;
+          float inY = smoothstep(-0.13, -0.05, dy) * (1.0 - smoothstep(0.18, 0.28, dy));
+
           float halfSize = uHalfSize;
           vec2 ad = abs(d);
           float edgeSoft = max(0.008, halfSize * 0.06);
           float inBox = (1.0 - smoothstep(halfSize - edgeSoft, halfSize + edgeSoft * 0.35, ad.x))
-                      * (1.0 - smoothstep(halfSize - edgeSoft, halfSize + edgeSoft * 0.35, ad.y));
+                      * (1.0 - smoothstep(halfSize - edgeSoft, halfSize + edgeSoft * 0.35, ad.y))
+                      * inY;
           if (inBox < 0.01) discard;
 
-          // Full projector mask on top, front, and side crown faces (softly fading only true underside)
-          float facing = smoothstep(-0.35, 0.2, normalize(vArchNormal).y);
+          // Keep upper, front, and side surfaces lit; fade only the true bottom underside
+          float facing = smoothstep(-0.4, 0.15, normalize(vArchNormal).y);
           if (facing < 0.02) discard;
 
           // Crisp thin projected FOV border frame
@@ -421,8 +428,8 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
           float edgeZ = smoothstep(halfSize - bW, halfSize - bW * 0.2, ad.y) * step(ad.y, halfSize + 0.003);
           float border = clamp(edgeX + edgeZ, 0.0, 1.0) * inBox;
 
-          // Ultra-fine, high-density BLUE structured-light micro-fringe lines wrapping the full surface
-          float phase = (d.x * 320.0 + d.y * 110.0 + vArchPos.y * 60.0) - uTime * 11.0;
+          // Ultra-fine, high-density BLUE structured-light micro-fringe lines oriented along the arch
+          float phase = (d.x * 320.0 + d.y * 85.0) - uTime * 11.0;
           float fineFringe = smoothstep(0.24, 0.76, 0.5 + 0.5 * sin(phase));
 
           // When uFlashAmount > 0, replace stripes with a brief flat RGB-W color-capture strobe
@@ -512,8 +519,6 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       const gumH = gumBoxWorld.max.y - gumBoxWorld.min.y;
       // Raise clip plane safely inside lower-gum base so ZERO tooth roots ever show on any device/angle
       const clipY = gumBoxWorld.min.y + gumH * 0.28;
-      // Only project structured light above the lower gum crest margin (never underneath)
-      slUniforms.uMinTopY.value = gumBoxWorld.min.y + gumH * 0.42;
       baseClipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -clipY);
       activeClipPlane.copy(baseClipPlane);
 
@@ -671,10 +676,16 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       }
 
       if (!reduced) {
-        // Glide calmly along the ACTUAL 14 lower tooth crown centers
-        const u01 = 0.5 + 0.5 * Math.sin(t * 0.24);
+        // Optional ?scanPos=0..1 URL param lets us freeze and inspect any exact tooth position locally
+        const urlPos = new URLSearchParams(window.location.search).get("scanPos");
+        const minU = desktop ? 0.02 : 0.22;
+        const maxU = desktop ? 0.98 : 0.94;
+        const autoU = minU + (maxU - minU) * (0.5 + 0.5 * Math.sin(t * 0.24));
+        const u01 = urlPos !== null ? Math.max(0, Math.min(1, Number(urlPos))) : autoU;
         if (toothCurve) {
-          toothCurve.getPointAt(Math.max(0, Math.min(1, u01)), slUniforms.uScanCenter.value);
+          toothCurve.getPointAt(u01, slUniforms.uScanCenter.value);
+          const tan = toothCurve.getTangentAt(u01);
+          slUniforms.uScanTangent.value.set(tan.x, tan.z).normalize();
         }
 
         // Ultra-fast flat RGB-W texture-capture strobes (~70ms each) between blue fringe projection
