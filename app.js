@@ -356,7 +356,8 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       uTime: { value: 0 },
       uScanCenter: { value: new THREE.Vector3(0, 0.08, 0.0) },
       uArchInvMatrix: { value: new THREE.Matrix4() },
-      uHalfSize: { value: 0.19 },
+      uHalfSize: { value: 0.21 },
+      uMinTopY: { value: -0.2 },
       uFringeColor: { value: new THREE.Color(0x1468d6) }, // Always crisp cobalt-blue fringe lines
       uFlashColor: { value: new THREE.Color(0xffffff) },
       uFlashAmount: { value: 0.0 }, // 0 = blue fringe lines, 1 = brief flat RGB-W capture strobe
@@ -390,6 +391,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
         uniform float uTime;
         uniform vec3 uScanCenter;
         uniform float uHalfSize;
+        uniform float uMinTopY;
         uniform vec3 uFringeColor;
         uniform vec3 uFlashColor;
         uniform float uFlashAmount;
@@ -397,39 +399,39 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
         varying vec3 vArchNormal;
         void main() {
           #include <clipping_planes_fragment>
-          // Small square optical projection patch (FOV window) locked to the tooth crown 3D center
+          // Never draw on the bottom/underside below the upper gum ridge
+          if (vArchPos.y < uMinTopY) discard;
+
+          // Complete, unbroken square optical projection FOV window in arch-local XZ
           vec2 d = vArchPos.xz - uScanCenter.xz;
-          float dy = abs(vArchPos.y - uScanCenter.y);
           float halfSize = uHalfSize;
           vec2 ad = abs(d);
-          float edgeSoft = max(0.008, halfSize * 0.075);
-          float inBox = (1.0 - smoothstep(halfSize - edgeSoft, halfSize + edgeSoft * 0.4, ad.x))
-                      * (1.0 - smoothstep(halfSize - edgeSoft, halfSize + edgeSoft * 0.4, ad.y))
-                      * (1.0 - smoothstep(0.22, 0.34, dy));
+          float edgeSoft = max(0.008, halfSize * 0.06);
+          float inBox = (1.0 - smoothstep(halfSize - edgeSoft, halfSize + edgeSoft * 0.35, ad.x))
+                      * (1.0 - smoothstep(halfSize - edgeSoft, halfSize + edgeSoft * 0.35, ad.y));
           if (inBox < 0.01) discard;
 
-          // Match scanner head angle so both molars (upward) and front incisors (forward) light cleanly
-          float rawFace = dot(normalize(vArchNormal), normalize(vec3(0.0, 0.72, 0.69)));
-          float facing = smoothstep(-0.08, 0.38, rawFace);
+          // Full projector mask on top, front, and side crown faces (softly fading only true underside)
+          float facing = smoothstep(-0.35, 0.2, normalize(vArchNormal).y);
           if (facing < 0.02) discard;
 
-          // Thin projected FOV hairline border
-          float bW = max(0.006, halfSize * 0.06);
-          float edgeX = smoothstep(halfSize - bW, halfSize - bW * 0.25, ad.x) * step(ad.x, halfSize + 0.003);
-          float edgeZ = smoothstep(halfSize - bW, halfSize - bW * 0.25, ad.y) * step(ad.y, halfSize + 0.003);
+          // Crisp thin projected FOV border frame
+          float bW = max(0.008, halfSize * 0.055);
+          float edgeX = smoothstep(halfSize - bW, halfSize - bW * 0.2, ad.x) * step(ad.x, halfSize + 0.003);
+          float edgeZ = smoothstep(halfSize - bW, halfSize - bW * 0.2, ad.y) * step(ad.y, halfSize + 0.003);
           float border = clamp(edgeX + edgeZ, 0.0, 1.0) * inBox;
 
-          // Ultra-fine, high-density BLUE structured-light micro-fringe lines in fixed arch-local units
-          float phase = (d.x * 320.0 + d.y * 110.0 + vArchPos.y * 65.0) - uTime * 11.0;
+          // Ultra-fine, high-density BLUE structured-light micro-fringe lines wrapping the full surface
+          float phase = (d.x * 320.0 + d.y * 110.0 + vArchPos.y * 60.0) - uTime * 11.0;
           float fineFringe = smoothstep(0.24, 0.76, 0.5 + 0.5 * sin(phase));
 
           // When uFlashAmount > 0, replace stripes with a brief flat RGB-W color-capture strobe
           vec3 baseCol = mix(uFringeColor, uFlashColor, uFlashAmount);
           float baseAlpha = mix(fineFringe * 0.68, 0.62, uFlashAmount);
-          float alpha = clamp((baseAlpha * inBox + border * 0.48) * facing, 0.0, 0.85);
+          float alpha = clamp((baseAlpha * inBox + border * 0.62) * facing, 0.0, 0.86);
           if (alpha < 0.015) discard;
 
-          vec3 col = mix(baseCol, vec3(0.95, 0.98, 1.0), border * 0.35);
+          vec3 col = mix(baseCol, vec3(0.95, 0.98, 1.0), border * 0.38);
           gl_FragColor = vec4(col, alpha);
         }
       `,
@@ -510,6 +512,8 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       const gumH = gumBoxWorld.max.y - gumBoxWorld.min.y;
       // Raise clip plane safely inside lower-gum base so ZERO tooth roots ever show on any device/angle
       const clipY = gumBoxWorld.min.y + gumH * 0.28;
+      // Only project structured light above the lower gum crest margin (never underneath)
+      slUniforms.uMinTopY.value = gumBoxWorld.min.y + gumH * 0.42;
       baseClipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -clipY);
       activeClipPlane.copy(baseClipPlane);
 
@@ -573,13 +577,12 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
           toothCenters[nm] = tc;
         }
 
-        // Attach structured-light overlay strictly to the 14 TOOTH crowns (never onto the gum wall/underside)
-        if (!isGum) {
-          const ov = new THREE.Mesh(obj.geometry, slMaterial);
-          ov.renderOrder = 2;
-          obj.add(ov);
-          overlayMeshes.push(ov);
-        }
+        // Attach structured-light overlay to BOTH teeth and upper gum ridge
+        // (underside is strictly masked out by uMinTopY and facing normal in the shader)
+        const ov = new THREE.Mesh(obj.geometry, slMaterial);
+        ov.renderOrder = 2;
+        obj.add(ov);
+        overlayMeshes.push(ov);
 
         const pos = obj.geometry.attributes.position;
         const step = Math.max(1, Math.floor(pos.count / 900));
@@ -648,8 +651,8 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       const curScale = archPivot.scale.x + (targetScale - archPivot.scale.x) * 0.08;
       archPivot.scale.setScalar(curScale);
 
-      // Fixed arch-local FOV patch size (automatically scales & rotates perfectly with the arch!)
-      slUniforms.uHalfSize.value = desktop ? 0.18 : 0.155;
+      // Fixed arch-local FOV patch size (full clean square wrapping teeth + upper gum ridge)
+      slUniforms.uHalfSize.value = desktop ? 0.21 : 0.19;
       if (!reduced) {
         t += 0.016;
         slUniforms.uTime.value = t;
