@@ -418,8 +418,8 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
                       * inY;
           if (inBox < 0.01) discard;
 
-          // Keep upper, front, and side surfaces lit; fade only the true bottom underside
-          float facing = smoothstep(-0.4, 0.15, normalize(vArchNormal).y);
+          // Keep upper, vertical front incisor faces, and side surfaces 100% lit; fade only true underside
+          float facing = smoothstep(-0.55, 0.0, normalize(vArchNormal).y);
           if (facing < 0.02) discard;
 
           // Crisp thin projected FOV border frame
@@ -576,10 +576,28 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
         solidEntries.push({ mesh: obj, originalMat: obj.material });
 
         if (!isGum) {
+          // Compute true OCCLUSAL CROWN center from only the upper 45% of vertices
+          // (avoids root inclination pulling the scan center lingually toward the inside of the jaw!)
           const tb = new THREE.Box3().setFromObject(obj);
-          const tc = tb.getCenter(new THREE.Vector3());
-          tc.y = tb.max.y - (tb.max.y - tb.min.y) * 0.25;
-          toothCenters[nm] = tc;
+          const crownCutY = tb.min.y + (tb.max.y - tb.min.y) * 0.55;
+          const posAttr = obj.geometry.attributes.position;
+          const acc = new THREE.Vector3();
+          const vTmp = new THREE.Vector3();
+          let cnt = 0;
+          for (let i = 0; i < posAttr.count; i++) {
+            vTmp.fromBufferAttribute(posAttr, i).applyMatrix4(obj.matrixWorld);
+            if (vTmp.y >= crownCutY) {
+              acc.add(vTmp);
+              cnt++;
+            }
+          }
+          if (cnt > 0) {
+            toothCenters[nm] = acc.divideScalar(cnt);
+          } else {
+            const tc = tb.getCenter(new THREE.Vector3());
+            tc.y = tb.max.y - (tb.max.y - tb.min.y) * 0.2;
+            toothCenters[nm] = tc;
+          }
         }
 
         // Attach structured-light overlay to BOTH teeth and upper gum ridge
