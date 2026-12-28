@@ -350,12 +350,13 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     rim.position.set(0.2, 2.2, -3.6);
     scene.add(rim);
 
-    // Real intraoral structured-light projector: compact moving square FOV, ultra-fine BLUE fringes + brief flat RGB-W color-capture flashes
+    // Real intraoral structured-light projector evaluated strictly in arch-local space
+    // so the square FOV and fine BLUE micro-fringes stay 100% locked on the teeth at ANY rotation/scale/device
     const slUniforms = {
       uTime: { value: 0 },
-      uScanCenter: { value: new THREE.Vector3(0, 0.1, 0.2) },
-      uHalfSize: { value: 0.22 },
-      uFreqScale: { value: 1.0 },
+      uScanCenter: { value: new THREE.Vector3(0, 0.08, 0.0) },
+      uArchInvMatrix: { value: new THREE.Matrix4() },
+      uHalfSize: { value: 0.19 },
       uFringeColor: { value: new THREE.Color(0x1468d6) }, // Always crisp cobalt-blue fringe lines
       uFlashColor: { value: new THREE.Color(0xffffff) },
       uFlashAmount: { value: 0.0 }, // 0 = blue fringe lines, 1 = brief flat RGB-W capture strobe
@@ -371,12 +372,14 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       polygonOffsetUnits: -1,
       vertexShader: `
         #include <clipping_planes_pars_vertex>
-        varying vec3 vWorldPos;
-        varying vec3 vWorldNormal;
+        uniform mat4 uArchInvMatrix;
+        varying vec3 vArchPos;
+        varying vec3 vArchNormal;
         void main() {
           vec4 wp = modelMatrix * vec4(position, 1.0);
-          vWorldPos = wp.xyz;
-          vWorldNormal = normalize(mat3(modelMatrix) * normal);
+          vArchPos = (uArchInvMatrix * wp).xyz;
+          vec3 wn = normalize(mat3(modelMatrix) * normal);
+          vArchNormal = normalize(mat3(uArchInvMatrix) * wn);
           vec4 mvPosition = viewMatrix * wp;
           gl_Position = projectionMatrix * mvPosition;
           #include <clipping_planes_vertex>
@@ -387,38 +390,37 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
         uniform float uTime;
         uniform vec3 uScanCenter;
         uniform float uHalfSize;
-        uniform float uFreqScale;
         uniform vec3 uFringeColor;
         uniform vec3 uFlashColor;
         uniform float uFlashAmount;
-        varying vec3 vWorldPos;
-        varying vec3 vWorldNormal;
+        varying vec3 vArchPos;
+        varying vec3 vArchNormal;
         void main() {
           #include <clipping_planes_fragment>
-          // Small square optical projection patch (FOV window) scaled proportionally with the arch
-          vec2 d = vWorldPos.xz - uScanCenter.xz;
+          // Small square optical projection patch (FOV window) locked in arch-local XZ
+          vec2 d = vArchPos.xz - uScanCenter.xz;
           float halfSize = uHalfSize;
           vec2 ad = abs(d);
-          float edgeSoft = max(0.008, uHalfSize * 0.075);
+          float edgeSoft = max(0.008, halfSize * 0.075);
           float inBox = (1.0 - smoothstep(halfSize - edgeSoft, halfSize + edgeSoft * 0.4, ad.x))
                       * (1.0 - smoothstep(halfSize - edgeSoft, halfSize + edgeSoft * 0.4, ad.y));
           if (inBox < 0.01) discard;
 
           // Thin projected FOV hairline border
-          float bW = max(0.006, uHalfSize * 0.06);
+          float bW = max(0.006, halfSize * 0.06);
           float edgeX = smoothstep(halfSize - bW, halfSize - bW * 0.25, ad.x) * step(ad.x, halfSize + 0.003);
           float edgeZ = smoothstep(halfSize - bW, halfSize - bW * 0.25, ad.y) * step(ad.y, halfSize + 0.003);
           float border = clamp(edgeX + edgeZ, 0.0, 1.0) * inBox;
 
-          // Ultra-fine, high-density BLUE structured-light micro-fringe lines scaled with arch
-          float phase = (d.x * 340.0 + d.y * 115.0 + vWorldPos.y * 72.0) * uFreqScale - uTime * 11.0;
+          // Ultra-fine, high-density BLUE structured-light micro-fringe lines in fixed arch-local units
+          float phase = (d.x * 320.0 + d.y * 110.0 + vArchPos.y * 65.0) - uTime * 11.0;
           float fineFringe = smoothstep(0.24, 0.76, 0.5 + 0.5 * sin(phase));
 
-          float facing = clamp(dot(normalize(vWorldNormal), normalize(vec3(0.12, 0.88, 0.45))), 0.24, 1.0);
+          float facing = clamp(dot(normalize(vArchNormal), normalize(vec3(0.12, 0.88, 0.45))), 0.28, 1.0);
 
           // When uFlashAmount > 0, replace stripes with a brief flat RGB-W color-capture strobe
           vec3 baseCol = mix(uFringeColor, uFlashColor, uFlashAmount);
-          float baseAlpha = mix(fineFringe * 0.62, 0.58, uFlashAmount);
+          float baseAlpha = mix(fineFringe * 0.64, 0.58, uFlashAmount);
           float alpha = clamp((baseAlpha * inBox + border * 0.5) * facing, 0.0, 0.82);
           if (alpha < 0.015) discard;
 
@@ -439,7 +441,9 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     const depthMat = new THREE.MeshNormalMaterial({ flatShading: false });
     let cloudPoints = null;
     let baseClipPlane = null;
+    let toothCurve = null;
     const activeClipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 10);
+    const invArchMat = new THREE.Matrix4();
 
     function applyMode(mode) {
       state.mode = mode;
@@ -513,9 +517,28 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       const tmp = new THREE.Vector3();
 
       const meshList = [];
+      const toothCenters = {};
       root.traverse((obj) => {
         if (obj.isMesh) meshList.push(obj);
       });
+
+      // Exact anatomical order of all 14 lower teeth to build a real crown-center scan path
+      const toothOrder = [
+        "lower-left-second-molar",
+        "lower-left-first-molar",
+        "lower-left-second-premolar",
+        "lower-left-first-premolar",
+        "lower-left-canine",
+        "lower-left-lateral-incisor",
+        "lower-left-central-incisor",
+        "lower-right-central-incisor",
+        "lower-right-lateral-incisor",
+        "lower-right-canine",
+        "lower-right-first-premolar",
+        "lower-right-second-premolar",
+        "lower-right-first-molar",
+        "lower-right-second-molar",
+      ];
 
       // Refined architectural dental-cast materials (no Play-Doh pink)
       const toothMat = new THREE.MeshStandardMaterial({
@@ -538,6 +561,13 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
         obj.material = isGum ? gumMat : toothMat;
         solidEntries.push({ mesh: obj, originalMat: obj.material });
 
+        if (!isGum) {
+          const tb = new THREE.Box3().setFromObject(obj);
+          const tc = tb.getCenter(new THREE.Vector3());
+          tc.y = tb.max.y - (tb.max.y - tb.min.y) * 0.25;
+          toothCenters[nm] = tc;
+        }
+
         // Attach structured-light overlay directly as a child of each mesh so transforms match 100%
         const ov = new THREE.Mesh(obj.geometry, slMaterial);
         ov.renderOrder = 2;
@@ -553,6 +583,11 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
           cloudPos.push(tmp.x, tmp.y, tmp.z);
           cloudCol.push(col.r, col.g, col.b);
         }
+      }
+
+      const orderedPts = toothOrder.map((k) => toothCenters[k]).filter(Boolean);
+      if (orderedPts.length >= 2) {
+        toothCurve = new THREE.CatmullRomCurve3(orderedPts, false, "centripetal");
       }
 
       const cGeo = new THREE.BufferGeometry();
@@ -598,7 +633,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       // Approved native mobile v3 composition: dramatic asymmetric lower-right bleed + scroll-only rotation
       const baseScale = desktop ? 1.0 : Math.min(0.84, aspect * 1.48);
       const targetX = desktop ? (0.72 * (1 - scrollP)) : (0.24 * (1 - scrollP));
-      const targetY = desktop ? (-0.06 - 0.1 * scrollP) : (-0.50 - 0.06 * scrollP);
+      const targetY = desktop ? (-0.06 - 0.1 * scrollP) : (-0.58 - 0.06 * scrollP);
       const targetScale = baseScale * (1 - scrollP * 0.22);
 
       archPivot.position.x += (targetX - archPivot.position.x) * 0.08;
@@ -606,9 +641,8 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       const curScale = archPivot.scale.x + (targetScale - archPivot.scale.x) * 0.08;
       archPivot.scale.setScalar(curScale);
 
-      // Keep structured-light square FOV tight (~1 molar on mobile) & fringe density crisp
-      slUniforms.uHalfSize.value = (desktop ? 0.22 : 0.17) * curScale;
-      slUniforms.uFreqScale.value = 1.0 / Math.max(0.25, curScale);
+      // Fixed arch-local FOV patch size (automatically scales & rotates perfectly with the arch!)
+      slUniforms.uHalfSize.value = desktop ? 0.18 : 0.155;
       if (!reduced) {
         t += 0.016;
         slUniforms.uTime.value = t;
@@ -618,19 +652,20 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
         archPivot.rotation.y += (rotTarget - archPivot.rotation.y) * 0.06;
       }
 
-      // Sync world matrix and lock clipping plane to the arch's current transform
+      // Sync world matrix, lock clipping plane & inverse arch transform every frame
       archPivot.updateMatrixWorld(true);
+      invArchMat.copy(archPivot.matrixWorld).invert();
+      slUniforms.uArchInvMatrix.value.copy(invArchMat);
       if (baseClipPlane) {
         activeClipPlane.copy(baseClipPlane).applyMatrix4(archPivot.matrixWorld);
       }
 
       if (!reduced) {
-        // Glide the small square scanner FOV calmly along the U-shaped dental arch curve
-        const u = Math.sin(t * 0.22); // -1 (left molar) .. 0 (incisors) .. +1 (right molar)
-        const archLocalX = u * 0.62;
-        const archLocalZ = 0.42 - (u * u) * 0.85;
-        const archWorld = new THREE.Vector3(archLocalX, 0.08, archLocalZ).applyMatrix4(archPivot.matrixWorld);
-        slUniforms.uScanCenter.value.copy(archWorld);
+        // Glide calmly along the ACTUAL 14 lower tooth crown centers
+        const u01 = 0.5 + 0.5 * Math.sin(t * 0.24);
+        if (toothCurve) {
+          toothCurve.getPointAt(Math.max(0, Math.min(1, u01)), slUniforms.uScanCenter.value);
+        }
 
         // Ultra-fast flat RGB-W texture-capture strobes (~70ms each) between blue fringe projection
         // Every 1.2s: 0..0.92s = fine blue fringes, 0.92..1.20s = quick solid R/G/B/W flash
