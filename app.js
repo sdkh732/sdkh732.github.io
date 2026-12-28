@@ -408,7 +408,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
           // Relative vertical height mask from the CURRENT tooth crown (handles Curve of Spee!)
           // Tight lower cutoff stops blue stripes from spilling down the outer front gum wall
           float dy = vArchPos.y - uScanCenter.y;
-          float inY = smoothstep(-0.13, -0.05, dy) * (1.0 - smoothstep(0.18, 0.28, dy));
+          float inY = smoothstep(-0.13, -0.05, dy); // No upper cap so tall tooth tips/incisors stay fully lit
 
           float halfSize = uHalfSize;
           vec2 ad = abs(d);
