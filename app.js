@@ -397,14 +397,21 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
         varying vec3 vArchNormal;
         void main() {
           #include <clipping_planes_fragment>
-          // Small square optical projection patch (FOV window) locked in arch-local XZ
+          // Small square optical projection patch (FOV window) locked to the tooth crown 3D center
           vec2 d = vArchPos.xz - uScanCenter.xz;
+          float dy = abs(vArchPos.y - uScanCenter.y);
           float halfSize = uHalfSize;
           vec2 ad = abs(d);
           float edgeSoft = max(0.008, halfSize * 0.075);
           float inBox = (1.0 - smoothstep(halfSize - edgeSoft, halfSize + edgeSoft * 0.4, ad.x))
-                      * (1.0 - smoothstep(halfSize - edgeSoft, halfSize + edgeSoft * 0.4, ad.y));
+                      * (1.0 - smoothstep(halfSize - edgeSoft, halfSize + edgeSoft * 0.4, ad.y))
+                      * (1.0 - smoothstep(0.22, 0.34, dy));
           if (inBox < 0.01) discard;
+
+          // Match scanner head angle so both molars (upward) and front incisors (forward) light cleanly
+          float rawFace = dot(normalize(vArchNormal), normalize(vec3(0.0, 0.72, 0.69)));
+          float facing = smoothstep(-0.08, 0.38, rawFace);
+          if (facing < 0.02) discard;
 
           // Thin projected FOV hairline border
           float bW = max(0.006, halfSize * 0.06);
@@ -416,12 +423,10 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
           float phase = (d.x * 320.0 + d.y * 110.0 + vArchPos.y * 65.0) - uTime * 11.0;
           float fineFringe = smoothstep(0.24, 0.76, 0.5 + 0.5 * sin(phase));
 
-          float facing = clamp(dot(normalize(vArchNormal), normalize(vec3(0.12, 0.88, 0.45))), 0.28, 1.0);
-
           // When uFlashAmount > 0, replace stripes with a brief flat RGB-W color-capture strobe
           vec3 baseCol = mix(uFringeColor, uFlashColor, uFlashAmount);
-          float baseAlpha = mix(fineFringe * 0.64, 0.58, uFlashAmount);
-          float alpha = clamp((baseAlpha * inBox + border * 0.5) * facing, 0.0, 0.82);
+          float baseAlpha = mix(fineFringe * 0.68, 0.62, uFlashAmount);
+          float alpha = clamp((baseAlpha * inBox + border * 0.48) * facing, 0.0, 0.85);
           if (alpha < 0.015) discard;
 
           vec3 col = mix(baseCol, vec3(0.95, 0.98, 1.0), border * 0.35);
@@ -568,11 +573,13 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
           toothCenters[nm] = tc;
         }
 
-        // Attach structured-light overlay directly as a child of each mesh so transforms match 100%
-        const ov = new THREE.Mesh(obj.geometry, slMaterial);
-        ov.renderOrder = 2;
-        obj.add(ov);
-        overlayMeshes.push(ov);
+        // Attach structured-light overlay strictly to the 14 TOOTH crowns (never onto the gum wall/underside)
+        if (!isGum) {
+          const ov = new THREE.Mesh(obj.geometry, slMaterial);
+          ov.renderOrder = 2;
+          obj.add(ov);
+          overlayMeshes.push(ov);
+        }
 
         const pos = obj.geometry.attributes.position;
         const step = Math.max(1, Math.floor(pos.count / 900));
