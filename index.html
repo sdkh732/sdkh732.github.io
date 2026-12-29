@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
   <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <title>Sina Hasanabadi</title>
   <meta name="description" content="Sina Hasanabadi — Sales, Marketing & Go-to-Market leader for deep-tech and hardware products. CEO & Product Manager at MDPA Vision." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600&family=Space+Mono:wght@400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261229v26" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600&family=Space+Mono:wght@400&family=Vazirmatn:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=20261229v27" />
   <script type="importmap">
     {
       "imports": {
@@ -53,14 +54,26 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-cluster">
-        <a href="#hero" class="brand-word">Sina Hasanabadi</a>
+        <a href="#hero" class="brand-word" data-i18n="brand">Sina Hasanabadi</a>
+        <div class="topbar-toggles">
+          <button type="button" class="hdr-toggle" id="langToggle" aria-label="Switch language">فا</button>
+          <button type="button" class="hdr-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#experience">Experience</a>
-        <a href="#audit">Audit</a>
-        <a href="#projects">Projects</a>
-        <a href="#contact">Contact</a>
+        <a href="#experience" data-i18n="navExp">Experience</a>
+        <a href="#audit" data-i18n="navAudit">Audit</a>
+        <a href="#projects" data-i18n="navProjects">Projects</a>
+        <a href="#contact" data-i18n="navContact">Contact</a>
       </nav>
     </div>
   </header>
@@ -69,28 +82,28 @@
     <!-- HERO: Borderless editorial typography paired with floating full-bleed 3D dental arch -->
     <section class="hero" id="hero">
       <div class="hero-content">
-        <p class="hero-meta">Sina Hasanabadi, CEO at MDPA Vision</p>
+        <p class="hero-meta" data-i18n="heroMeta">Sina Hasanabadi, CEO at MDPA Vision</p>
         <h1 class="hero-title">
-          <span class="title-sans">From Photons</span>
-          <span class="title-serif">to Products</span>
+          <span class="title-sans" data-i18n="titleLine1">From Photons</span>
+          <span class="title-serif" data-i18n="titleLine2">to Products</span>
         </h1>
-        <p class="hero-lead">
+        <p class="hero-lead" data-i18n="heroLead">
           Focused on sales, marketing, and go-to-market strategy for complex tech products — backed by hands-on leadership in hardware, optics, and AI.
         </p>
 
         <div class="hero-actions">
-          <a href="#projects" class="btn-solid">Explore projects</a>
-          <a href="#contact" class="btn-line">Get in touch</a>
+          <a href="#projects" class="btn-solid" data-i18n="ctaProjects">Explore projects</a>
+          <a href="#contact" class="btn-line" data-i18n="ctaContact">Get in touch</a>
         </div>
 
         <div class="scan-bar" id="scanBar" aria-label="3D scan render mode">
           <div class="mode-strip" role="group" aria-label="Render mode">
-            <button type="button" class="mode-link is-active" data-mode="solid">Solid</button>
-            <button type="button" class="mode-link" data-mode="wire">Mesh</button>
-            <button type="button" class="mode-link" data-mode="cloud">Cloud</button>
-            <button type="button" class="mode-link" data-mode="depth">Depth</button>
+            <button type="button" class="mode-link is-active" data-mode="solid" data-i18n="modeSolid">Solid</button>
+            <button type="button" class="mode-link" data-mode="wire" data-i18n="modeWire">Mesh</button>
+            <button type="button" class="mode-link" data-mode="cloud" data-i18n="modeCloud">Cloud</button>
+            <button type="button" class="mode-link" data-mode="depth" data-i18n="modeDepth">Depth</button>
           </div>
-          <span class="scan-status mono" id="scanReadout">solid, 485 nm</span>
+          <span class="scan-status mono" id="scanReadout" dir="ltr">solid, 485 nm</span>
         </div>
       </div>
 
@@ -102,8 +115,8 @@
     <section class="editorial-section" id="experience">
       <div class="section-grid">
         <div class="section-label">
-          <h2>Trajectory and foundation</h2>
-          <span class="mono idx-num">02 / Experience</span>
+          <h2 data-i18n="expTitle">Trajectory and foundation</h2>
+          <span class="mono idx-num" dir="ltr">02 / Experience</span>
         </div>
 
         <div class="experience-list" id="experienceList"></div>
@@ -114,9 +127,9 @@
     <section class="editorial-section" id="audit">
       <div class="section-grid">
         <div class="section-label">
-          <h2>Candid skill map</h2>
-          <span class="mono idx-num">03 / Audit</span>
-          <p class="section-note">
+          <h2 data-i18n="auditTitle">Candid skill map</h2>
+          <span class="mono idx-num" dir="ltr">03 / Audit</span>
+          <p class="section-note" data-i18n="auditNote">
             Scores reflect real project decisions and discussions rather than certificates. Technical stack items awaiting direct code audit are listed separately.
           </p>
         </div>
@@ -127,16 +140,16 @@
           <div class="audit-controls">
             <div class="cat-strip" id="skillFilters" role="group" aria-label="Filter skill domain"></div>
             <div class="view-strip" role="group" aria-label="Visualization mode">
-              <button type="button" class="mode-link is-active" data-lens="bars">Bars</button>
-              <button type="button" class="mode-link" data-lens="radar">Radar</button>
+              <button type="button" class="mode-link is-active" data-lens="bars" data-i18n="lensBars">Bars</button>
+              <button type="button" class="mode-link" data-lens="radar" data-i18n="lensRadar">Radar</button>
             </div>
           </div>
 
           <div class="audit-stage" id="skillsStage"></div>
 
           <div class="unaudited-block">
-            <span class="mono sub-label">Additional bio stack (awaiting direct code audit)</span>
-            <div class="plain-tags">
+            <span class="mono sub-label" data-i18n="unauditedTitle">Additional bio stack (awaiting direct code audit)</span>
+            <div class="plain-tags" dir="ltr">
               <span>Rust</span>
               <span>C++</span>
               <span>OpenCV</span>
@@ -144,7 +157,7 @@
               <span>SLAM</span>
               <span>YOLO</span>
               <span>Embedded / Linux</span>
-              <span>English (Upper-Intermediate)</span>
+              <span data-i18n="englishTag">English (Upper-Intermediate)</span>
             </div>
           </div>
         </div>
@@ -155,9 +168,9 @@
     <section class="editorial-section" id="projects">
       <div class="section-grid">
         <div class="section-label">
-          <h2>Selected dossier</h2>
-          <span class="mono idx-num">04 / Projects</span>
-          <p class="section-note">Select any row to inspect the specification sheet.</p>
+          <h2 data-i18n="projectsTitle">Selected dossier</h2>
+          <span class="mono idx-num" dir="ltr">04 / Projects</span>
+          <p class="section-note" data-i18n="projectsNote">Select any row to inspect the specification sheet.</p>
         </div>
 
         <div class="dossier-list" id="projectsList"></div>
@@ -168,66 +181,66 @@
     <section class="editorial-section contact-section" id="contact">
       <div class="section-grid">
         <div class="section-label">
-          <h2>Direct channel</h2>
-          <span class="mono idx-num">05 / Contact</span>
+          <h2 data-i18n="contactTitle">Direct channel</h2>
+          <span class="mono idx-num" dir="ltr">05 / Contact</span>
         </div>
 
         <div class="contact-sheet">
-          <p class="contact-lead">Open to sales, marketing, go-to-market, and commercial leadership roles.</p>
+          <p class="contact-lead" data-i18n="contactLead">Open to sales, marketing, go-to-market, and commercial leadership roles.</p>
 
           <div class="contact-table">
             <div class="c-row">
-              <span class="c-key mono">Phone</span>
+              <span class="c-key mono" data-i18n="keyPhone">Phone</span>
               <div class="c-val">
-                <a class="c-strong mono" href="tel:+989995002428">+98 999 500 2428</a>
-                <button type="button" class="text-copy" data-copy="+989995002428">Copy</button>
+                <a class="c-strong mono" href="tel:+989995002428" dir="ltr">+98 999 500 2428</a>
+                <button type="button" class="text-copy" data-copy="+989995002428" data-i18n="copyLabel">Copy</button>
               </div>
             </div>
             <div class="c-row">
-              <span class="c-key mono">Secondary</span>
+              <span class="c-key mono" data-i18n="keySecondary">Secondary</span>
               <div class="c-val">
-                <a class="mono c-muted" href="tel:09302149282">09302149282</a>
+                <a class="mono c-muted" href="tel:09302149282" dir="ltr">09302149282</a>
               </div>
             </div>
             <div class="c-row">
-              <span class="c-key mono">Email</span>
+              <span class="c-key mono" data-i18n="keyEmail">Email</span>
               <div class="c-val">
-                <a class="c-strong mono" href="mailto:sdkh732@gmail.com">sdkh732@gmail.com</a>
-                <button type="button" class="text-copy" data-copy="sdkh732@gmail.com">Copy</button>
+                <a class="c-strong mono" href="mailto:sdkh732@gmail.com" dir="ltr">sdkh732@gmail.com</a>
+                <button type="button" class="text-copy" data-copy="sdkh732@gmail.com" data-i18n="copyLabel">Copy</button>
               </div>
             </div>
             <div class="c-row">
-              <span class="c-key mono">Profiles</span>
-              <div class="c-val c-links">
+              <span class="c-key mono" data-i18n="keyProfiles">Profiles</span>
+              <div class="c-val c-links" dir="ltr">
                 <a class="mono" href="https://github.com/sdkh732" target="_blank" rel="noopener noreferrer">github.com/sdkh732</a>
                 <a class="mono" href="https://linkedin.com/in/sina-hasanabadi" target="_blank" rel="noopener noreferrer">linkedin.com/in/sina-hasanabadi</a>
               </div>
             </div>
           </div>
 
-          <button type="button" class="btn-line print-trigger" id="printBtn">Print specification CV</button>
+          <button type="button" class="btn-line print-trigger" id="printBtn" data-i18n="printBtn">Print specification CV</button>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    <span>Sina Hasanabadi</span>
-    <span class="mono">sdkh732@gmail.com</span>
+    <span data-i18n="brand">Sina Hasanabadi</span>
+    <span class="mono" dir="ltr">sdkh732@gmail.com</span>
   </footer>
 
   <!-- Specification Drawer -->
   <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
   <aside class="spec-drawer" id="specDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
     <div class="drawer-head">
-      <span class="mono drawer-code" id="drawerCode">PRJ-01</span>
-      <button type="button" class="text-copy" id="drawerClose">Close</button>
+      <span class="mono drawer-code" id="drawerCode" dir="ltr">PRJ-01</span>
+      <button type="button" class="text-copy" id="drawerClose" data-i18n="closeBtn">Close</button>
     </div>
     <div id="drawerBody"></div>
   </aside>
 
   <div class="toast mono" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./app.js?v=20261229v26"></script>
+  <script type="module" src="./app.js?v=20261229v27"></script>
 </body>
 </html>
