@@ -13,6 +13,90 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     mode: "solid",
     activeCat: "product",
     lens: "bars",
+    theme: localStorage.getItem("sina_cv_theme") || "light",
+    lang: localStorage.getItem("sina_cv_lang") || "en",
+  };
+
+  /* ---------------- Bilingual UI Dictionary ---------------- */
+  const I18N = {
+    en: {
+      brand: "Sina Hasanabadi",
+      navExp: "Experience",
+      navAudit: "Audit",
+      navProjects: "Projects",
+      navContact: "Contact",
+      heroMeta: "Sina Hasanabadi, CEO at MDPA Vision",
+      titleLine1: "From Photons",
+      titleLine2: "to Products",
+      heroLead: "Focused on sales, marketing, and go-to-market strategy for complex tech products — backed by hands-on leadership in hardware, optics, and AI.",
+      ctaProjects: "Explore projects",
+      ctaContact: "Get in touch",
+      modeSolid: "Solid",
+      modeWire: "Mesh",
+      modeCloud: "Cloud",
+      modeDepth: "Depth",
+      expTitle: "Trajectory and foundation",
+      auditTitle: "Candid skill map",
+      auditNote: "Scores reflect real project decisions and discussions rather than certificates. Technical stack items awaiting direct code audit are listed separately.",
+      lensBars: "Bars",
+      lensRadar: "Radar",
+      unauditedTitle: "Additional bio stack (awaiting direct code audit)",
+      englishTag: "English (Upper-Intermediate)",
+      projectsTitle: "Selected dossier",
+      projectsNote: "Select any row to inspect the specification sheet.",
+      contactTitle: "Direct channel",
+      contactLead: "Open to sales, marketing, go-to-market, and commercial leadership roles.",
+      keyPhone: "Phone",
+      keySecondary: "Secondary",
+      keyEmail: "Email",
+      keyProfiles: "Profiles",
+      copyLabel: "Copy",
+      copied: "Copied",
+      printBtn: "Print specification CV",
+      closeBtn: "Close",
+      roleLabel: "Role",
+      stackLabel: "Stack",
+      langBtn: "فا",
+    },
+    fa: {
+      brand: "سینا حسن‌آبادی",
+      navExp: "سوابق",
+      navAudit: "مهارت‌ها",
+      navProjects: "پروژه‌ها",
+      navContact: "تماس",
+      heroMeta: "سینا حسن‌آبادی، مدیرعامل MDPA Vision",
+      titleLine1: "از فوتون",
+      titleLine2: "تا محصول",
+      heroLead: "متمرکز بر فروش، مارکتینگ و استراتژی ورود به بازار برای محصولات پیچیده‌ی فناورانه؛ با تجربه‌ی مستقیم در سخت‌افزار، اپتیک و هوش مصنوعی.",
+      ctaProjects: "مرور پروژه‌ها",
+      ctaContact: "تماس مستقیم",
+      modeSolid: "جامد",
+      modeWire: "شبکه",
+      modeCloud: "ابرنقاط",
+      modeDepth: "عمق",
+      expTitle: "مسیر تجربه و پایه",
+      auditTitle: "نقشه‌ی صادقانه‌ی مهارت‌ها",
+      auditNote: "نمره‌ها بر پایه‌ی تصمیم‌ها و پروژه‌های واقعی هستند و نه گواهی‌نامه. مهارت‌های فنی بدون ممیزی مستقیم کد جداگانه فهرست شده‌اند.",
+      lensBars: "خطی",
+      lensRadar: "رادار",
+      unauditedTitle: "سایر مهارت‌های فنی رزومه (نیاز به ممیزی کد)",
+      englishTag: "انگلیسی متوسط رو به بالا",
+      projectsTitle: "پرونده‌ی پروژه‌ها",
+      projectsNote: "برای مشاهده‌ی برگه‌ی مشخصات هر پروژه روی آن کلیک کنید.",
+      contactTitle: "ارتباط مستقیم",
+      contactLead: "آماده‌ی گفتگو برای نقش‌های فروش، مارکتینگ، Go-to-Market و راهبری تجاری.",
+      keyPhone: "تلفن",
+      keySecondary: "شماره‌ی دوم",
+      keyEmail: "ایمیل",
+      keyProfiles: "شبکه‌ها",
+      copyLabel: "کپی",
+      copied: "کپی شد",
+      printBtn: "چاپ رزومه",
+      closeBtn: "بستن",
+      roleLabel: "نقش",
+      stackLabel: "حوزه و ابزارها",
+      langBtn: "EN",
+    },
   };
 
   /* ---------------- Data ---------------- */
@@ -239,17 +323,17 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     const ang = (i) => (Math.PI * 2 * i) / n - Math.PI / 2;
     const rings = [0.25, 0.5, 0.75, 1].map((lv) => {
       const d = points.map((_, i) => `${(cx + Math.cos(ang(i)) * r * lv).toFixed(1)},${(cy + Math.sin(ang(i)) * r * lv).toFixed(1)}`).join(" ");
-      return `<polygon points="${d}" fill="none" stroke="rgba(22,26,30,0.14)" stroke-width="1" />`;
+      return `<polygon points="${d}" fill="none" stroke="var(--color-line-strong)" stroke-width="1" />`;
     }).join("");
-    const axes = points.map((_, i) => `<line x1="${cx}" y1="${cy}" x2="${(cx + Math.cos(ang(i)) * r).toFixed(1)}" y2="${(cy + Math.sin(ang(i)) * r).toFixed(1)}" stroke="rgba(22,26,30,0.1)" stroke-width="1" />`).join("");
+    const axes = points.map((_, i) => `<line x1="${cx}" y1="${cy}" x2="${(cx + Math.cos(ang(i)) * r).toFixed(1)}" y2="${(cy + Math.sin(ang(i)) * r).toFixed(1)}" stroke="var(--color-line)" stroke-width="1" />`).join("");
     const poly = points.map((p, i) => `${(cx + Math.cos(ang(i)) * r * p.val).toFixed(1)},${(cy + Math.sin(ang(i)) * r * p.val).toFixed(1)}`).join(" ");
     const labels = points.map((p, i) => {
       const lx = cx + Math.cos(ang(i)) * (r + 24);
       const ly = cy + Math.sin(ang(i)) * (r + 24);
       const txt = p.label.length > 14 ? p.label.slice(0, 14) + "…" : p.label;
-      return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#4f5459" font-size="10.5" font-family="DM Sans, sans-serif">${txt}</text>`;
+      return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="var(--color-ink-2)" font-size="10.5" font-family="var(--font-body)">${txt}</text>`;
     }).join("");
-    return `<svg viewBox="0 0 ${size} ${size}" class="radar-box" role="img" aria-label="Skill radar">${rings}${axes}<polygon points="${poly}" fill="rgba(47,165,184,0.18)" stroke="#2f9fb3" stroke-width="1.5" />${labels}</svg>`;
+    return `<svg viewBox="0 0 ${size} ${size}" class="radar-box" role="img" aria-label="Skill radar">${rings}${axes}<polygon points="${poly}" fill="var(--color-cyan-soft)" stroke="var(--color-cyan)" stroke-width="1.5" />${labels}</svg>`;
   }
 
   function renderSkills() {
@@ -752,13 +836,45 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     animate();
   }
 
+  /* ---------------- Theme & Language ---------------- */
+  function applyTheme(theme) {
+    state.theme = theme;
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("sina_cv_theme", theme);
+  }
+
+  function applyLang(lang) {
+    state.lang = lang;
+    localStorage.setItem("sina_cv_lang", lang);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+    const dict = I18N[lang];
+    $$("[data-i18n]").forEach((el) => {
+      const k = el.getAttribute("data-i18n");
+      if (dict[k]) el.textContent = dict[k];
+    });
+    const lt = $("#langToggle");
+    if (lt) lt.textContent = dict.langBtn;
+  }
+
   /* ---------------- Wire Events ---------------- */
+  applyTheme(state.theme);
+  applyLang(state.lang);
   renderExperience();
   renderPillars();
   renderFilters();
   renderSkills();
   renderProjects();
   initFullBleedScan();
+
+  const themeBtn = $("#themeToggle");
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => applyTheme(state.theme === "dark" ? "light" : "dark"));
+  }
+  const langBtn = $("#langToggle");
+  if (langBtn) {
+    langBtn.addEventListener("click", () => applyLang(state.lang === "fa" ? "en" : "fa"));
+  }
 
   document.addEventListener("pointermove", (e) => {
     const el = $("#coordReadout");
@@ -795,7 +911,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
   $$("[data-copy]").forEach((btn) => btn.addEventListener("click", async () => {
     const val = btn.dataset.copy;
     try { await navigator.clipboard.writeText(val); } catch { /* ignore */ }
-    showToast(`Copied ${val}`);
+    showToast(`${I18N[state.lang].copied} ${val}`);
   }));
 
   $("#printBtn").addEventListener("click", () => window.print());
