@@ -18,11 +18,78 @@
   --font-serif: "Instrument Serif", Georgia, serif;
   --font-body: "Space Grotesk", system-ui, sans-serif;
   --font-mono: "Space Mono", ui-monospace, monospace;
+  --font-fa: "Vazirmatn", "Space Grotesk", system-ui, sans-serif;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --dur: 200ms;
   --topbar-h: 64px;
   --gutter: clamp(24px, 5vw, 72px);
+}
+
+/* Dark Mode — Matte Swiss Obsidian */
+[data-theme="dark"] {
+  --color-paper: oklch(0.155 0.01 250);
+  --color-paper-veil: oklch(0.155 0.01 250 / 0.9);
+  --color-ink: oklch(0.935 0.008 95);
+  --color-ink-2: oklch(0.76 0.01 95);
+  --color-ink-3: oklch(0.60 0.01 250);
+  --color-line: oklch(0.94 0.008 95 / 0.12);
+  --color-line-strong: oklch(0.94 0.008 95 / 0.28);
+  --color-cyan: oklch(0.72 0.115 205);
+  --color-cyan-soft: oklch(0.72 0.115 205 / 0.16);
+  --color-laser: oklch(0.68 0.18 28);
+  --color-backdrop: oklch(0.05 0.01 250 / 0.58);
+}
+
+/* Persian RTL Typography — Vazirmatn with zero letter-spacing & no italic slant */
+[dir="rtl"] {
+  font-family: var(--font-fa);
+  letter-spacing: 0;
+}
+
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] p,
+[dir="rtl"] a,
+[dir="rtl"] button,
+[dir="rtl"] span,
+[dir="rtl"] .title-sans,
+[dir="rtl"] .title-serif,
+[dir="rtl"] .contact-lead,
+[dir="rtl"] .brand-word {
+  font-family: var(--font-fa);
+  letter-spacing: 0;
+  font-style: normal;
+  text-transform: none;
+}
+
+[dir="rtl"] .title-sans {
+  font-weight: 600;
+  line-height: 1.32;
+}
+
+[dir="rtl"] .title-serif {
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+[dir="rtl"] .mono {
+  font-family: var(--font-mono);
+}
+
+[dir="rtl"] .hero-title,
+[dir="rtl"] .section-label h2,
+[dir="rtl"] .dossier-row {
+  text-align: start;
+}
+
+[dir="rtl"] .dossier-row:hover {
+  transform: translateX(-4px);
+}
+
+[dir="rtl"] .thin-fill {
+  transform-origin: right center;
 }
 
 *,
@@ -205,9 +272,49 @@ body.is-reading .reg-mark {
 
 .brand-cluster {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 14px;
   min-width: 0;
+}
+
+.topbar-toggles {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hdr-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 28px;
+  padding-inline: 8px;
+  background: transparent;
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-ink);
+  font-family: var(--font-fa);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.hdr-toggle:hover {
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
+}
+
+.icon-moon {
+  display: none;
+}
+
+[data-theme="dark"] .icon-sun {
+  display: none;
+}
+
+[data-theme="dark"] .icon-moon {
+  display: block;
 }
 
 .brand-word {
@@ -1019,7 +1126,8 @@ main {
   }
 
   .brand-cluster {
-    padding: 14px 24px;
+    padding: 12px 24px;
+    justify-content: space-between;
     border-bottom: 1px solid var(--color-line);
   }
 
