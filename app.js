@@ -456,6 +456,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     let cloudPoints = null;
     let baseClipPlane = null;
     let toothCurve = null;
+    let archReady = false;
     const activeClipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 10);
     const invArchMat = new THREE.Matrix4();
 
@@ -514,7 +515,11 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       root.position.sub(center.multiplyScalar(scale));
       modelGroup.add(root);
 
-      root.updateMatrixWorld(true);
+      // Guarantee archPivot is EXACT identity while measuring local geometry/clip/curve/cloud
+      archPivot.position.set(0, 0, 0);
+      archPivot.rotation.set(0, 0, 0);
+      archPivot.scale.setScalar(1);
+      archPivot.updateMatrixWorld(true);
       const gumBoxWorld = gumMesh ? new THREE.Box3().setFromObject(gumMesh) : new THREE.Box3().setFromObject(root);
       const gumH = gumBoxWorld.max.y - gumBoxWorld.min.y;
       // Raise clip plane safely inside lower-gum base so ZERO tooth roots ever show on any device/angle
@@ -631,6 +636,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       archPivot.add(cloudPoints);
 
       applyMode(state.mode);
+      archReady = true;
     });
 
     function onResize() {
@@ -661,6 +667,11 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     let t = 0;
     function animate() {
       requestAnimationFrame(animate);
+      if (!archReady) {
+        controls.update();
+        renderer.render(scene, camera);
+        return;
+      }
       const desktop = window.innerWidth > 980;
       const aspect = Math.max(0.42, camera.aspect || 1);
       // Approved native mobile v3 composition: dramatic asymmetric lower-right bleed + scroll-only rotation
