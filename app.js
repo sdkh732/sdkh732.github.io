@@ -99,120 +99,141 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     },
   };
 
-  /* ---------------- Data ---------------- */
+  /* ---------------- Data (Bilingual EN / FA) ---------------- */
   const EXPERIENCE = [
     {
-      year: "2022+",
-      title: "MDPA Vision",
-      role: "CEO & Product Manager — Commercial Strategy & GTM",
-      desc: "Driving sales, marketing positioning, market analysis, partnerships, and go-to-market execution for an intraoral dental 3D scanner.",
+      year: { en: "2022+", fa: "۲۰۲۲ تاکنون" },
+      title: { en: "MDPA Vision", fa: "MDPA Vision" },
+      role: {
+        en: "CEO & Product Manager — Commercial Strategy & GTM",
+        fa: "مدیرعامل و مدیر محصول — استراتژی تجاری و ورود به بازار",
+      },
+      desc: {
+        en: "Driving sales, marketing positioning, market analysis, partnerships, and go-to-market execution for an intraoral dental 3D scanner.",
+        fa: "هدایت فروش، جایگاه‌یابی بازاریابی، تحلیل بازار، توسعه همکاری‌ها و اجرای استراتژی ورود به بازار برای اسکنر داخل‌دهانی سه‌بعدی.",
+      },
     },
     {
-      year: "Current",
-      title: "Ganjineh Digital",
-      role: "Product Positioning & Novel Systems",
-      desc: "Shaping new digital offerings from concept to market readiness, connecting customer needs, workflows, and scalable system design.",
+      year: { en: "Current", fa: "تاکنون" },
+      title: { en: "Ganjineh Digital", fa: "گنجینه دیجیتال" },
+      role: {
+        en: "Product Positioning & Novel Systems",
+        fa: "جایگاه‌یابی محصول و توسعه‌ی سیستم‌های نو",
+      },
+      desc: {
+        en: "Shaping new digital offerings from concept to market readiness, connecting customer needs, workflows, and scalable system design.",
+        fa: "تبدیل ایده‌های نو دیجیتال به محصولات آماده‌ی بازار؛ اتصال نیاز واقعی مشتری، گردش‌کار و طراحی سیستم مقیاس‌پذیر.",
+      },
     },
     {
-      year: "~2 Years",
-      title: "Ministry of Industry (Industrial Estates)",
-      role: "Advisor — Sales, Production Strategy & Product Design",
-      desc: "Advising industrial businesses on sales strategy, go-to-market positioning, production alignment, and product differentiation.",
+      year: { en: "~2 Years", fa: "حدود ۲ سال" },
+      title: { en: "Ministry of Industry (Industrial Estates)", fa: "وزارت صمت (شرکت شهرک‌های صنعتی)" },
+      role: {
+        en: "Advisor — Sales, Production Strategy & Product Design",
+        fa: "مشاور فروش، استراتژی تولید و طراحی محصول",
+      },
+      desc: {
+        en: "Advising industrial businesses on sales strategy, go-to-market positioning, production alignment, and product differentiation.",
+        fa: "مشاوره به کسب‌وکارهای صنعتی در استراتژی فروش، جایگاه‌یابی بازار، هم‌سویی خط تولید و تمایز محصول.",
+      },
     },
     {
-      year: "B.Sc.",
-      title: "Semnan University",
-      role: "Industrial Design",
-      desc: "Academic foundation in user research, value framing, and product design, bridging customer insight with technical feasibility.",
+      year: { en: "B.Sc.", fa: "کارشناسی" },
+      title: { en: "Semnan University", fa: "دانشگاه سمنان" },
+      role: { en: "Industrial Design", fa: "طراحی صنعتی" },
+      desc: {
+        en: "Academic foundation in user research, value framing, and product design, bridging customer insight with technical feasibility.",
+        fa: "پایه‌ی علمی در پژوهش کاربر، تعریف ارزش و طراحی محصول؛ پلی میان شناخت مشتری و امکان‌پذیری فنی.",
+      },
     },
   ];
 
   const PILLARS = [
-    { name: "Sales, marketing & strategy", score: 85, risk: false, note: "Primary focus" },
-    { name: "Market & imaging fluency", score: 82, risk: false, note: "Deep domain edge" },
-    { name: "AI for growth & systems", score: 78, risk: false, note: "Workflow & LLM leverage" },
-    { name: "Applied product execution", score: 77, risk: false, note: "Bridging tech & buyers" },
-    { name: "Coding & implementation", score: 63, risk: false, note: "Awaiting code audit" },
-    { name: "Focused execution", score: 60, risk: true, note: "Key risk: dispersion" },
+    { name: { en: "Sales, marketing & strategy", fa: "فروش، مارکتینگ و استراتژی" }, score: 85, risk: false, note: { en: "Primary focus", fa: "تمرکز اصلی" } },
+    { name: { en: "Market & imaging fluency", fa: "شناخت بازار و تصویربرداری" }, score: 82, risk: false, note: { en: "Deep domain edge", fa: "مزیت تخصصی" } },
+    { name: { en: "AI for growth & systems", fa: "هوش مصنوعی و طراحی سیستم" }, score: 78, risk: false, note: { en: "Workflow & LLM leverage", fa: "اهرم رشد و LLM" } },
+    { name: { en: "Applied product execution", fa: "اجرای کاربردی محصول" }, score: 77, risk: false, note: { en: "Bridging tech & buyers", fa: "اتصال فناوری به خریدار" } },
+    { name: { en: "Coding & implementation", fa: "برنامه‌نویسی و پیاده‌سازی" }, score: 63, risk: false, note: { en: "Awaiting code audit", fa: "نیاز به ممیزی کد" } },
+    { name: { en: "Focused execution", fa: "اجرای متمرکز" }, score: 60, risk: true, note: { en: "Key risk: dispersion", fa: "ریسک اصلی: پراکندگی" } },
   ];
 
   const SKILL_CATS = [
     {
       id: "product",
-      label: "Sales & Marketing",
+      label: { en: "Sales & Marketing", fa: "فروش و مارکتینگ" },
       items: [
-        ["Ideation & opportunity spotting", 9.0],
-        ["Product thinking & positioning", 8.5],
-        ["Business model design", 7.5],
-        ["Market & competitor analysis", 7.5],
-        ["Go-to-market strategy", 7.0],
-        ["Unit economics & pricing", 7.0],
-        ["Negotiation & partnerships", 7.0],
-        ["Product architecture", 8.0],
-        ["Project management", 6.5],
-        ["Prioritization & focus", 5.5],
+        { en: "Ideation & opportunity spotting", fa: "ایده‌پردازی و فرصت‌شناسی", v: 9.0 },
+        { en: "Product thinking & positioning", fa: "تفکر محصول و جایگاه‌یابی", v: 8.5 },
+        { en: "Product architecture", fa: "معماری محصول", v: 8.0 },
+        { en: "Business model design", fa: "طراحی مدل کسب‌وکار", v: 7.5 },
+        { en: "Market & competitor analysis", fa: "تحلیل بازار و رقبا", v: 7.5 },
+        { en: "Go-to-market strategy", fa: "استراتژی ورود به بازار", v: 7.0 },
+        { en: "Unit economics & pricing", fa: "اقتصاد واحد و قیمت‌گذاری", v: 7.0 },
+        { en: "Negotiation & partnerships", fa: "مذاکره و توسعه همکاری", v: 7.0 },
+        { en: "Project management", fa: "مدیریت پروژه", v: 6.5 },
+        { en: "Prioritization & focus", fa: "اولویت‌بندی و تمرکز", v: 5.5 },
       ],
     },
     {
       id: "optics",
-      label: "Optics",
+      label: { en: "Optics", fa: "اپتیک و تصویر" },
       items: [
-        ["Professional camera systems", 8.5],
-        ["Imaging workflow design", 8.5],
-        ["Lighting & studio systems", 8.0],
-        ["Lenses & optics", 8.0],
-        ["Camera control & automation", 8.0],
-        ["Focus stacking & HDR", 8.0],
-        ["Hardware/software integration", 8.0],
-        ["Image processing", 7.5],
-        ["3D documentation", 7.5],
-        ["Photogrammetry", 7.0],
+        { en: "Professional camera systems", fa: "شناخت دوربین‌های حرفه‌ای", v: 8.5 },
+        { en: "Imaging workflow design", fa: "طراحی گردش‌کار تصویربرداری", v: 8.5 },
+        { en: "Lighting & studio systems", fa: "سیستم‌های عکاسی و نورپردازی", v: 8.0 },
+        { en: "Lenses & optics", fa: "لنز و اپتیک", v: 8.0 },
+        { en: "Camera control & automation", fa: "کنترل و اتوماسیون دوربین", v: 8.0 },
+        { en: "Focus stacking & HDR", fa: "Focus Stacking و HDR", v: 8.0 },
+        { en: "Hardware/software integration", fa: "یکپارچه‌سازی سخت‌افزار و نرم‌افزار", v: 8.0 },
+        { en: "Image processing", fa: "پردازش تصویر", v: 7.5 },
+        { en: "3D documentation", fa: "مستندسازی سه‌بعدی", v: 7.5 },
+        { en: "Photogrammetry", fa: "فتوگرامتری", v: 7.0 },
       ],
     },
     {
       id: "ai",
-      label: "AI & Data",
+      label: { en: "AI & Data", fa: "هوش مصنوعی" },
       items: [
-        ["AI application fluency", 8.5],
-        ["Prompt engineering", 8.0],
-        ["AI-native system design", 8.0],
-        ["LLM understanding", 7.5],
-        ["Human behavior analysis", 7.5],
-        ["RAG architecture", 7.0],
-        ["Data analysis", 6.5],
-        ["Computer vision", 6.5],
-        ["NLP", 6.0],
-        ["Machine learning", 5.5],
+        { en: "AI application fluency", fa: "شناخت کاربردهای AI", v: 8.5 },
+        { en: "Prompt engineering", fa: "مهندسی پرامپت", v: 8.0 },
+        { en: "AI-native system design", fa: "طراحی سیستم‌های AI محور", v: 8.0 },
+        { en: "LLM understanding", fa: "شناخت مدل‌های زبانی (LLM)", v: 7.5 },
+        { en: "Human behavior analysis", fa: "تحلیل رفتار انسان", v: 7.5 },
+        { en: "RAG architecture", fa: "معماری سیستم‌های RAG", v: 7.0 },
+        { en: "Data analysis", fa: "تحلیل داده", v: 6.5 },
+        { en: "Computer vision", fa: "بینایی ماشین", v: 6.5 },
+        { en: "NLP", fa: "پردازش زبان طبیعی", v: 6.0 },
+        { en: "Machine learning", fa: "یادگیری ماشین", v: 5.5 },
       ],
     },
     {
       id: "code",
-      label: "Software",
+      label: { en: "Software", fa: "نرم‌افزار" },
       items: [
-        ["Software architecture", 7.5],
-        ["API & service integration", 7.5],
-        ["Automation & scripting", 7.0],
-        ["Software development", 6.5],
-        ["Backend development", 6.5],
-        ["Python", 6.5],
-        ["JavaScript", 6.5],
-        ["Debugging", 6.5],
-        ["Frontend development", 6.0],
-        ["Databases", 6.0],
+        { en: "Software architecture", fa: "طراحی معماری نرم‌افزار", v: 7.5 },
+        { en: "API & service integration", fa: "API و یکپارچه‌سازی سرویس‌ها", v: 7.5 },
+        { en: "Automation & scripting", fa: "اتوماسیون و اسکریپت‌نویسی", v: 7.0 },
+        { en: "Software development", fa: "توسعه‌ی نرم‌افزار", v: 6.5 },
+        { en: "Backend development", fa: "توسعه‌ی بک‌اند", v: 6.5 },
+        { en: "Python", fa: "Python", v: 6.5 },
+        { en: "JavaScript", fa: "JavaScript", v: 6.5 },
+        { en: "Debugging", fa: "خطایابی", v: 6.5 },
+        { en: "Frontend development", fa: "توسعه‌ی فرانت‌اند", v: 6.0 },
+        { en: "Databases", fa: "دیتابیس‌ها", v: 6.0 },
       ],
     },
     {
       id: "design",
-      label: "Synthesis",
+      label: { en: "Synthesis", fa: "طراحی و ترکیب" },
       items: [
-        ["Creative problem solving", 9.0],
-        ["Technology solution design", 8.5],
-        ["Emerging tech awareness", 8.5],
-        ["Independent research", 8.5],
-        ["Complex systems design", 8.0],
-        ["Product experience design", 7.5],
-        ["Information architecture", 7.5],
-        ["Technical documentation", 7.0],
+        { en: "Creative problem solving", fa: "حل مسئله‌ی خلاقانه", v: 9.0 },
+        { en: "Technology solution design", fa: "طراحی راهکارهای فناورانه", v: 8.5 },
+        { en: "Emerging tech awareness", fa: "شناخت فناوری‌های جدید", v: 8.5 },
+        { en: "Independent research", fa: "پژوهش و یادگیری مستقل", v: 8.5 },
+        { en: "Complex systems design", fa: "طراحی سیستم‌های پیچیده", v: 8.0 },
+        { en: "Product experience design", fa: "طراحی تجربه‌ی محصول", v: 7.5 },
+        { en: "Information architecture", fa: "معماری اطلاعات", v: 7.5 },
+        { en: "Technical documentation", fa: "مستندسازی فنی", v: 7.0 },
       ],
     },
   ];
@@ -220,50 +241,68 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
   const PROJECTS = [
     {
       code: "PRJ-01",
-      title: "MDPA Vision",
-      domain: "B2B Medical GTM",
-      role: "CEO & Product Manager (2022+)",
-      desc: "Commercial strategy, market positioning, and product development for an intraoral dental 3D scanner.",
+      title: { en: "MDPA Vision", fa: "MDPA Vision" },
+      domain: { en: "B2B Medical GTM", fa: "فروش و ورود به بازار پزشکی" },
+      role: { en: "CEO & Product Manager (2022+)", fa: "مدیرعامل و مدیر محصول (۲۰۲۲ تاکنون)" },
+      desc: {
+        en: "Commercial strategy, market positioning, and product development for an intraoral dental 3D scanner.",
+        fa: "استراتژی تجاری، جایگاه‌یابی در بازار و توسعه‌ی محصول برای اسکنر داخل‌دهانی سه‌بعدی دندان‌پزشکی.",
+      },
       stack: ["Go-to-Market", "B2B Sales", "Market Analysis", "3D Scanning", "Product Strategy"],
     },
     {
       code: "PRJ-02",
-      title: "Amoudnegar",
-      domain: "3D Heritage Product",
-      role: "Product & Workflow Lead",
-      desc: "Structuring a turnkey 3D documentation and AI archive workflow aimed at cultural heritage and institutional clients.",
+      title: { en: "Amoudnegar", fa: "آمودنگار" },
+      domain: { en: "3D Heritage Product", fa: "محصول مستندسازی سه‌بعدی" },
+      role: { en: "Product & Workflow Lead", fa: "راهبر محصول و گردش‌کار" },
+      desc: {
+        en: "Structuring a turnkey 3D documentation and AI archive workflow aimed at cultural heritage and institutional clients.",
+        fa: "ساختاردهی گردش‌کار کامل مستندسازی سه‌بعدی و آرشیو هوشمند برای مشتریان سازمانی و میراث فرهنگی.",
+      },
       stack: ["Value Proposition", "Photogrammetry", "AI Archive", "Information Architecture"],
     },
     {
       code: "PRJ-03",
-      title: "Camera Offload Unit",
-      domain: "Hardware Product",
-      role: "Product & Design Lead",
-      desc: "Designing a dedicated offload device to remove workflow friction for professional photography teams.",
+      title: { en: "Camera Offload Unit", fa: "دستگاه تخلیه‌ی عکس دوربین" },
+      domain: { en: "Hardware Product", fa: "محصول سخت‌افزاری" },
+      role: { en: "Product & Design Lead", fa: "راهبر محصول و طراحی" },
+      desc: {
+        en: "Designing a dedicated offload device to remove workflow friction for professional photography teams.",
+        fa: "طراحی دستگاه اختصاصی برای حذف اصطکاک گردش‌کار و اتوماسیون تخلیه‌ی عکس در تیم‌های عکاسی حرفه‌ای.",
+      },
       stack: ["Product Positioning", "Camera Automation", "Hardware Integration"],
     },
     {
       code: "PRJ-04",
-      title: "OPTIQ",
-      domain: "Optics & Imaging",
-      role: "Product & Strategy",
-      desc: "Applied imaging product concept focused on repeatable capture quality and clear customer value.",
+      title: { en: "OPTIQ", fa: "OPTIQ" },
+      domain: { en: "Optics & Imaging", fa: "اپتیک و تصویربرداری" },
+      role: { en: "Product & Strategy", fa: "محصول و استراتژی" },
+      desc: {
+        en: "Applied imaging product concept focused on repeatable capture quality and clear customer value.",
+        fa: "مفهوم محصول تصویربرداری کاربردی با تمرکز بر کیفیت تکرارپذیر و ارزش شفاف برای مشتری.",
+      },
       stack: ["Product Strategy", "Optics", "Imaging"],
     },
     {
       code: "PRJ-05",
-      title: "Denfy",
-      domain: "Digital Product",
-      role: "Product & Growth",
-      desc: "Digital product initiative exploring sharp positioning and conversion-focused user workflows.",
+      title: { en: "Denfy", fa: "Denfy" },
+      domain: { en: "Digital Product", fa: "محصول دیجیتال" },
+      role: { en: "Product & Growth", fa: "محصول و رشد" },
+      desc: {
+        en: "Digital product initiative exploring sharp positioning and conversion-focused user workflows.",
+        fa: "محصول دیجیتال با تمرکز بر جایگاه‌یابی شفاف و تجربه‌ی کاربری بهینه برای تبدیل مشتری.",
+      },
       stack: ["Marketing", "Product Thinking", "UX"],
     },
     {
       code: "PRJ-06",
-      title: "Cue & Archstor",
-      domain: "Web & AI Platforms",
-      role: "Product & GTM",
-      desc: "Web platforms built around structured knowledge, clear positioning, and modern workflow adoption.",
+      title: { en: "Cue & Archstor", fa: "Cue و Archstor" },
+      domain: { en: "Web & AI Platforms", fa: "پلتفرم وب و هوش مصنوعی" },
+      role: { en: "Product & GTM", fa: "محصول و ورود به بازار" },
+      desc: {
+        en: "Web platforms built around structured knowledge, clear positioning, and modern workflow adoption.",
+        fa: "پلتفرم‌های وب مبتنی بر ساختاردهی دانش، جایگاه‌یابی واضح و پذیرش گردش‌کارهای مدرن.",
+      },
       stack: ["Go-to-Market", "Information Architecture", "RAG / AI"],
       links: [
         { label: "itscue.com", url: "https://itscue.com" },
@@ -271,6 +310,8 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       ],
     },
   ];
+
+  const t = (val) => (typeof val === "object" && val !== null ? (val[state.lang] || val.en) : val);
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -287,11 +328,11 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
   function renderExperience() {
     $("#experienceList").innerHTML = EXPERIENCE.map((e) => `
       <article class="exp-row">
-        <span class="exp-year mono">${e.year}</span>
+        <span class="exp-year mono">${t(e.year)}</span>
         <div>
-          <h3 class="exp-title">${e.title}</h3>
-          <p class="exp-role">${e.role}</p>
-          <p class="exp-desc">${e.desc}</p>
+          <h3 class="exp-title">${t(e.title)}</h3>
+          <p class="exp-role">${t(e.role)}</p>
+          <p class="exp-desc">${t(e.desc)}</p>
         </div>
       </article>`).join("");
   }
@@ -300,17 +341,17 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     $("#pillarStrip").innerHTML = PILLARS.map((p) => `
       <div class="pillar-item${p.risk ? " is-risk" : ""}">
         <div class="pillar-head">
-          <span>${p.name}</span>
-          <span class="pillar-score mono">${p.score}</span>
+          <span>${t(p.name)}</span>
+          <span class="pillar-score mono" dir="ltr">${p.score}</span>
         </div>
         <div class="thin-track"><div class="thin-fill" style="transform: scaleX(${p.score / 100})"></div></div>
-        <span class="pillar-note">${p.note}</span>
+        <span class="pillar-note">${t(p.note)}</span>
       </div>`).join("");
   }
 
   function renderFilters() {
     $("#skillFilters").innerHTML = SKILL_CATS.map((c) => `
-      <button type="button" class="mode-link${c.id === state.activeCat ? " is-active" : ""}" data-cat="${c.id}">${c.label}</button>`).join("");
+      <button type="button" class="mode-link${c.id === state.activeCat ? " is-active" : ""}" data-cat="${c.id}">${t(c.label)}</button>`).join("");
     $$("#skillFilters .mode-link").forEach((b) => b.addEventListener("click", () => {
       state.activeCat = b.dataset.cat;
       renderFilters();
@@ -340,26 +381,26 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     const cat = SKILL_CATS.find((c) => c.id === state.activeCat) || SKILL_CATS[0];
     const stage = $("#skillsStage");
     if (state.lens === "radar") {
-      stage.innerHTML = buildRadar(cat.items.slice(0, 7).map(([label, val]) => ({ label, val: val / 10 })), 310);
+      stage.innerHTML = buildRadar(cat.items.slice(0, 7).map((it) => ({ label: t(it), val: it.v / 10 })), 310);
       return;
     }
-    stage.innerHTML = `<div class="skill-rows">${cat.items.map(([name, val]) => `
-      <div class="skill-row${val <= 6.0 ? " is-low" : ""}">
-        <span>${name}</span>
-        <div class="thin-track"><div class="thin-fill" style="transform: scaleX(${val / 10})"></div></div>
-        <span class="skill-val mono">${val.toFixed(1)}</span>
+    stage.innerHTML = `<div class="skill-rows">${cat.items.map((it) => `
+      <div class="skill-row${it.v <= 6.0 ? " is-low" : ""}">
+        <span>${t(it)}</span>
+        <div class="thin-track"><div class="thin-fill" style="transform: scaleX(${it.v / 10})"></div></div>
+        <span class="skill-val mono" dir="ltr">${it.v.toFixed(1)}</span>
       </div>`).join("")}</div>`;
   }
 
   function renderProjects() {
     $("#projectsList").innerHTML = PROJECTS.map((p, i) => `
       <button type="button" class="dossier-row" data-prj="${i}">
-        <span class="d-code mono">${p.code}</span>
+        <span class="d-code mono" dir="ltr">${p.code}</span>
         <div>
-          <h3 class="d-title">${p.title}</h3>
-          <p class="d-desc">${p.desc}</p>
+          <h3 class="d-title">${t(p.title)}</h3>
+          <p class="d-desc">${t(p.desc)}</p>
         </div>
-        <span class="d-domain">${p.domain}</span>
+        <span class="d-domain">${t(p.domain)}</span>
       </button>`).join("");
     $$(".dossier-row").forEach((btn) => btn.addEventListener("click", () => openDrawer(Number(btn.dataset.prj))));
   }
@@ -368,19 +409,20 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
   let lastFocus = null;
   function openDrawer(i) {
     const p = PROJECTS[i];
+    const dict = I18N[state.lang];
     lastFocus = document.activeElement;
     $("#drawerCode").textContent = p.code;
     const links = p.links
-      ? `<div class="drawer-links">${p.links.map((l) => `<a class="mono" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label}</a>`).join("")}</div>`
+      ? `<div class="drawer-links" dir="ltr">${p.links.map((l) => `<a class="mono" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label}</a>`).join("")}</div>`
       : "";
     $("#drawerBody").innerHTML = `
-      <h3 class="drawer-title" id="drawerTitle">${p.title}</h3>
-      <p class="drawer-sub">${p.domain}</p>
-      <p class="drawer-desc">${p.desc}</p>
-      <span class="mono sub-label">Role</span>
-      <p class="drawer-desc">${p.role}</p>
-      <span class="mono sub-label">Stack</span>
-      <div class="plain-tags">${p.stack.map((s) => `<span>${s}</span>`).join("")}</div>
+      <h3 class="drawer-title" id="drawerTitle">${t(p.title)}</h3>
+      <p class="drawer-sub">${t(p.domain)}</p>
+      <p class="drawer-desc">${t(p.desc)}</p>
+      <span class="mono sub-label">${dict.roleLabel}</span>
+      <p class="drawer-desc">${t(p.role)}</p>
+      <span class="mono sub-label">${dict.stackLabel}</span>
+      <div class="plain-tags" dir="ltr">${p.stack.map((s) => `<span>${s}</span>`).join("")}</div>
       ${links}`;
     $("#drawerBackdrop").hidden = false;
     $("#specDrawer").hidden = false;
@@ -855,6 +897,11 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     });
     const lt = $("#langToggle");
     if (lt) lt.textContent = dict.langBtn;
+    renderExperience();
+    renderPillars();
+    renderFilters();
+    renderSkills();
+    renderProjects();
   }
 
   /* ---------------- Wire Events ---------------- */
