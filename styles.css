@@ -90,6 +90,15 @@ body {
   height: 100%;
   z-index: 0;
   pointer-events: none;
+  transition: opacity 280ms var(--ease);
+}
+
+/* Calm reading margins when scrolled past the Hero */
+body.is-reading .margin-left,
+body.is-reading .margin-right,
+body.is-reading .reg-mark {
+  opacity: 0;
+  transition: opacity 320ms var(--ease);
 }
 
 /* Architectural Registration Corners */
@@ -103,6 +112,7 @@ body {
   opacity: 0.42;
   pointer-events: none;
   z-index: 20;
+  transition: opacity 320ms var(--ease);
 }
 
 .reg-tl { top: calc(var(--topbar-h) + 14px); left: 16px; border-top-width: 1px; border-left-width: 1px; }
@@ -124,6 +134,7 @@ body {
   flex-direction: column;
   justify-content: space-between;
   padding-block: 48px 36px;
+  transition: opacity 320ms var(--ease);
 }
 
 .margin-left {
@@ -405,12 +416,12 @@ main {
   color: var(--color-ink-3);
 }
 
-/* Editorial Sections (subtle alabaster wash so copy stays razor-sharp over scrolled 3D model) */
+/* Editorial Sections: 100% opaque alabaster paper so reading has zero visual distraction */
 .editorial-section {
   position: relative;
   padding-block: 112px;
   padding-inline: clamp(136px, 11vw, 180px);
-  background: var(--color-paper-veil);
+  background: var(--color-paper);
   border-top: 1px solid var(--color-line);
 }
 
@@ -489,9 +500,10 @@ main {
 
 .exp-desc {
   margin: 0;
-  font-size: 15px;
+  font-size: 15.5px;
+  line-height: 1.68;
   color: var(--color-ink-2);
-  max-width: 58ch;
+  max-width: 52ch;
 }
 
 /* Audit / Skills */
@@ -663,9 +675,10 @@ main {
 
 .d-desc {
   margin: 0;
-  font-size: 14px;
+  font-size: 14.5px;
+  line-height: 1.6;
   color: var(--color-ink-2);
-  max-width: 56ch;
+  max-width: 50ch;
 }
 
 .d-domain {
