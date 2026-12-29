@@ -660,6 +660,14 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     function updateScrollProgress() {
       const maxS = Math.max(1, window.innerHeight);
       scrollP = Math.min(1, window.scrollY / maxS);
+      // Quiet margins & hide 3D canvas when user scrolls into reading sections
+      const reading = scrollP > 0.42;
+      document.body.classList.toggle("is-reading", reading);
+      const canvasEl = $("#sceneCanvas");
+      if (canvasEl) {
+        const fade = scrollP <= 0.25 ? 1 : Math.max(0, 1 - (scrollP - 0.25) / 0.48);
+        canvasEl.style.opacity = fade.toFixed(3);
+      }
     }
     window.addEventListener("scroll", updateScrollProgress, { passive: true });
     updateScrollProgress();
@@ -705,30 +713,36 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
       }
 
       if (!reduced) {
-        // Optional ?scanPos=0..1 URL param lets us freeze and inspect any exact tooth position locally
-        const urlPos = new URLSearchParams(window.location.search).get("scanPos");
-        const minU = desktop ? 0.02 : 0.22;
-        const maxU = desktop ? 0.98 : 0.94;
-        const autoU = minU + (maxU - minU) * (0.5 + 0.5 * Math.sin(t * 0.24));
-        const u01 = urlPos !== null ? Math.max(0, Math.min(1, Number(urlPos))) : autoU;
-        if (toothCurve) {
-          toothCurve.getPointAt(u01, slUniforms.uScanCenter.value);
-          const tan = toothCurve.getTangentAt(u01);
-          slUniforms.uScanTangent.value.set(tan.x, tan.z).normalize();
+        // Pause structured-light & flash when scrolled past the Hero to protect reading focus
+        const inHero = scrollP < 0.72;
+        for (const ov of overlayMeshes) {
+          ov.visible = inHero && state.mode === "solid";
         }
+        if (inHero) {
+          // Optional ?scanPos=0..1 URL param lets us freeze and inspect any exact tooth position locally
+          const urlPos = new URLSearchParams(window.location.search).get("scanPos");
+          const minU = desktop ? 0.02 : 0.22;
+          const maxU = desktop ? 0.98 : 0.94;
+          const autoU = minU + (maxU - minU) * (0.5 + 0.5 * Math.sin(t * 0.24));
+          const u01 = urlPos !== null ? Math.max(0, Math.min(1, Number(urlPos))) : autoU;
+          if (toothCurve) {
+            toothCurve.getPointAt(u01, slUniforms.uScanCenter.value);
+            const tan = toothCurve.getTangentAt(u01);
+            slUniforms.uScanTangent.value.set(tan.x, tan.z).normalize();
+          }
 
-        // Ultra-fast flat RGB-W texture-capture strobes (~70ms each) between blue fringe projection
-        // Every 1.2s: 0..0.92s = fine blue fringes, 0.92..1.20s = quick solid R/G/B/W flash
-        const period = 1.2;
-        const p = t % period;
-        if (p > 0.92) {
-          const stepIdx = Math.min(3, Math.floor(((p - 0.92) / 0.28) * 4));
-          const flashPalette = [0xf2413a, 0x22c46b, 0x2878ff, 0xffffff];
-          slUniforms.uFlashColor.value.setHex(flashPalette[stepIdx]);
-          const local = (((p - 0.92) / 0.28) * 4) % 1;
-          slUniforms.uFlashAmount.value = Math.sin(local * Math.PI);
-        } else {
-          slUniforms.uFlashAmount.value = 0.0;
+          // Keep original snappy RGB-W texture-capture strobes (~70ms each) inside the Hero
+          const period = 1.2;
+          const p = t % period;
+          if (p > 0.92) {
+            const stepIdx = Math.min(3, Math.floor(((p - 0.92) / 0.28) * 4));
+            const flashPalette = [0xf2413a, 0x22c46b, 0x2878ff, 0xffffff];
+            slUniforms.uFlashColor.value.setHex(flashPalette[stepIdx]);
+            const local = (((p - 0.92) / 0.28) * 4) % 1;
+            slUniforms.uFlashAmount.value = Math.sin(local * Math.PI);
+          } else {
+            slUniforms.uFlashAmount.value = 0.0;
+          }
         }
       }
 
